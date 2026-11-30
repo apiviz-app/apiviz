@@ -4,15 +4,16 @@ Même méthode que Gladoo : un seul dépôt, un seul code, et rien ne part en li
 
 | | Recette | Production |
 |---|---|---|
-| Adresse | https://apiviz-app.github.io/apiviz/recette/ | https://apiviz-app.github.io/apiviz/ |
+| Adresse | https://recette.apiviz.fr | https://app.apiviz.fr |
+| Secours (GitHub Pages) | https://apiviz-app.github.io/apiviz/recette/ | https://apiviz-app.github.io/apiviz/ |
 | Base | Supabase `Apiviz-test` (données fictives) | Supabase `Apiviz` (vraies données) |
 | Repère de version | étiquette git `recette` | étiquette git `deploiement` |
 | Reconnaissable | étiquette « RECETTE » en haut de l'écran, mêmes couleurs que la production | aucun |
 
 **Cloudflare (IT-29, depuis le 13 nov. 2026)** : chaque mise en ligne publie aussi la cible sur son domaine,
-`https://recette.apiviz.fr` ou `https://apiviz.fr` (`wrangler.jsonc`), avec le jeton `CLOUDFLARE_API_TOKEN` et
-`CLOUDFLARE_ACCOUNT_ID` (secrets du dépôt, créés par Pierre-Louis ; jamais dans un fichier). GitHub Pages reste en
-place jusqu'à la bascule de la production.
+`https://recette.apiviz.fr` ou `https://app.apiviz.fr` (`wrangler.jsonc` ; `https://apiviz.fr` porte le site vitrine, dossier `landing/`), avec le jeton `CLOUDFLARE_API_TOKEN` et
+`CLOUDFLARE_ACCOUNT_ID` (secrets du dépôt, créés par Pierre-Louis ; jamais dans un fichier). GitHub Pages reste publié
+en secours (et seul si les secrets Cloudflare manquent).
 
 Le code est le même. Seuls `environnements/recette/` (`config.js`, manifeste) et le préfixe de `sw.js` diffèrent, appliqués par `scripts/assembler-site.sh`.
 
@@ -182,8 +183,8 @@ Revenir à une version antérieure en passant par le même circuit (revert, rece
 
 **Exception, migration 008 :** l'ancienne app ne fonctionne plus avec la base une fois 008 appliquée, car la v4 n'envoie pas l'en-tête `x-exploitation` et appelle `est_membre()` sans paramètre. La 008 et la v5.0 doivent partir ensemble : envoyer les saisies hors ligne en attente sur chaque téléphone, sauvegarder toute la base, appliquer la migration, lancer aussitôt la production. Le retour arrière passe alors par la restauration de la sauvegarde.
 
-## Différences avec Gladoo, pour l'instant
+## Différences avec Gladoo
 
-- Web sur GitHub Pages (Gladoo : Cloudflare, avec son nom de domaine).
-- Migrations appliquées par Claude via l'accès Supabase, recette puis production (Gladoo : par la mise en ligne, avec la CLI Supabase).
-- Pas d'application mobile compilée : Apiviz s'installe depuis le site (Gladoo : Expo). Le choix et la suite sont dans `MOBILE.md`.
+Mis à jour le 30 nov. 2026 : le web est sur Cloudflare avec son domaine (apiviz.fr) et les migrations sont appliquées par
+la mise en ligne, comme pour Gladoo. Reste une différence : les applications mobiles sont construites avec Capacitor
+(Gladoo : Expo), encore en test et pas publiées sur les stores. Le choix et la suite sont dans `MOBILE.md`.
