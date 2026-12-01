@@ -1,9 +1,14 @@
 # Documentation technique
 
+Vue d'ensemble et carte du code : [ARCHITECTURE.md](ARCHITECTURE.md). Tables : [MODELE_DE_DONNEES.md](MODELE_DE_DONNEES.md).
+Ce document détaille les mécanismes, dans l'ordre où ils ont été construits.
+
+
 - **Application** : PWA en JavaScript sans framework. Sources découpées, regroupées à l'assemblage (sans dépendance).
   `index.html` (coquille), `styles/` (feuilles de style), `src/` (noyau et règles, modules ES), `config.js`, puis `app.js`
-  (cœur) et 20 scripts classiques. Ordre de chargement (celui de `index.html`, tous en `defer`, exécutés dans l'ordre) :
-  `src/passerelle.js` (module : `window.Regles`, `window.Noyau.journal` et `.crochets`), `config.js`, puis :
+  (cœur) et les scripts classiques de la racine. Ordre de chargement (celui de `index.html`, tous en `defer`, exécutés dans l'ordre) :
+  `src/passerelle.js` (module : `window.Regles`, `window.Noyau.journal` et `.crochets`), `plateforme.js` (site ou appli
+  mobile, IT-30), `mise-a-jour-appli.js` (mise à jour des applis mobiles), `config.js`, puis :
 
   | # | Fichier | Objet global | Rôle |
   |---|---|---|---|
@@ -27,6 +32,13 @@
   | 17 | `essentiels.js` | `ES` | Météo par heure, réglages en blocs, registre complet, factures, conseils du mois |
   | 18 | `tournee.js` | `TN` | Tournée en parcours |
   | 19 | `demarrage.js` | — | Prise en main, premier rucher, guide de démarrage |
+  | 20 | `accueil.js` | — | Accueil (bonjour, priorité du jour, chiffres, ruchers, à faire), v5.24 |
+  | 21 | `transitions.js` | — | Transitions entre écrans, v5.23 |
+  | 22 | `navigation.js` | — | Navigation par catégories (barre du bas, volet Menu, menu latéral), v5.32 |
+  | 23 | `compact.js` | — | Écrans compacts (menu latéral, accueil sur ordinateur), v5.35 |
+  | 24 | `navigation-ordi.js` | — | Menu latéral repliable et recherche Ctrl K, v5.50 |
+  | 25 | `agenda-mois.js` | — | Agenda en calendrier (mois, semaine), v5.35 |
+  | 26 | `calendrier.js` | — | Sélecteur de date maison pour les champs date, v5.35 |
 
   et enfin `src/main.js` (module) qui enregistre les écrans.
 - **Noyau d'écrans** (IT-03, AP-FEAT-002) : chaque écran est enregistré **une seule fois** dans
@@ -53,7 +65,7 @@
 - **Source de `app.js`** : la source d'origine n'existe plus. La version lisible a été reconstituée en novembre 2026
   (IT-00) par formatage Prettier (`.prettierrc`) puis renommage des variables locales, chaque étape vérifiée par
   `scripts/comparer-ast.js` (même arbre syntaxique) et par les 18 tests.
-- **Mobile** : un seul code pour le web et le téléphone. Aujourd'hui installé depuis le site ; cible (révision du 6 nov. 2026) : applications iOS et Android construites avec Capacitor et publiées sur les stores, site sur un domaine propre. Voir `MOBILE.md` et `ROADMAP/12_DISTRIBUTION_ET_MONETISATION.md`.
+- **Mobile** : un seul code pour le web et le téléphone. Installable depuis le site (app.apiviz.fr) ; applications iOS et Android construites avec Capacitor (`android/`, `ios/`, en test, pas encore sur les stores). Voir `MOBILE.md` et `ROADMAP/12_DISTRIBUTION_ET_MONETISATION.md`.
 - **Configuration** : `config.js` (adresse et clé publique Supabase, environnement).
 - **Données** : Supabase (Postgres + Auth + Storage). Depuis la migration 008, chaque donnée porte un `exploitation_id` ;
   la RLS de chaque table compare cette colonne à `exploitation_courante()` (exploitation choisie dans l'en-tête
