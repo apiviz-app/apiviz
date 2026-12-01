@@ -47,7 +47,7 @@ async function stripe(chemin: string, corps?: Record<string, unknown>, methode =
 Deno.serve(async (req) => {
   if (req.method === "OPTIONS") return new Response("ok", { headers: CORS });
   if (req.method !== "POST") return erreur("Méthode non prise en charge.", 405, "methode");
-  let corps: { action?: string; offre?: string; periode?: string; pack?: string } = {};
+  let corps: { action?: string; offre?: string; periode?: string; pack?: string; essai?: boolean } = {};
   try { corps = await req.json(); } catch { return erreur("Requête illisible.", 400, "requete"); }
   if (corps.action === "etat") return json({ actif: !!CLE });
   if (!CLE) return erreur("Le paiement n'est pas encore ouvert sur cette version.", 503, "indisponible");
@@ -95,13 +95,27 @@ Deno.serve(async (req) => {
       const p = prix?.data?.[0];
       if (!p?.id) return erreur("Ce prix n'est pas encore en place.", 503, "prix");
       const essai = finEssai(ab);
+      // Essai avec carte (décision du 1er déc. 2026) : une fois par exploitation, depuis Découverte. La carte est
+      // demandée, rien n'est débité avant la fin ; sans carte valable à la fin, l'abonnement s'arrête.
+      let essaiJours = 0;
+      if (corps.essai === true) {
+        if (ab?.essai_utilise || (offre.offre && offre.offre !== "decouverte")) return erreur("L'essai gratuit a déjà été utilisé pour cette exploitation.", 409, "essai");
+        const { data: o } = await service.from("offres").select("essai_jours").eq("id", corps.offre).maybeSingle();
+        essaiJours = Number(o?.essai_jours) || 0;
+        if (!essaiJours) return erreur("Cette offre ne propose pas d'essai.", 400, "essai");
+      }
       const metadata = { exploitation_id: exploitation, offre: corps.offre, periode: corps.periode, email };
       const session = await stripe("checkout/sessions", {
         mode: "subscription",
         customer: await clientStripe(),
         client_reference_id: exploitation,
         line_items: [{ price: p.id, quantity: 1 }],
-        subscription_data: { metadata, ...(essai ? { trial_end: essai } : {}) },
+        subscription_data: {
+          metadata,
+          ...(essaiJours ? { trial_period_days: essaiJours, trial_settings: { end_behavior: { missing_payment_method: "cancel" } } }
+            : essai ? { trial_end: essai } : {}),
+        },
+        ...(essaiJours ? { payment_method_collection: "always" } : {}),
         metadata,
         locale: "fr",
         allow_promotion_codes: true,

@@ -1,6 +1,6 @@
     # IT-27 (première partie, migration 029) — Offres et gouttes d'API. Fonctions de la base et fonction « assistant »
     # simulées : Réglages › Offre et gouttes d'API, Mon offre (jauge, détail du mois, réponse par défaut), Choisir une offre
-    # (au mois / à l'année, essai de 30 jours), Recharger (où va l'argent, pas encore de paiement), bloc Équipe Apiviz,
+    # (au mois / à l'année, essai de 30 jours), Recharger (coût des usages en gouttes, pas encore de paiement), essai avec carte quand le paiement est en place, bloc Équipe Apiviz,
     # écran API (gouttes en tête, réponse rapide envoyée, coût sous la réponse, gouttes épuisées), base sans 029.
     # Avec CAPTURES=<dossier> : captures à 390 px.
     import pathlib as _pl, os
@@ -95,11 +95,11 @@
     page.evaluate("ACT.go('offres')"); page.wait_for_timeout(300)
     verif(page.locator("[data-act=ofessai]").count() == 0 and "paiement arrive bientôt" in page.locator(".of").inner_text(), "essai utilisé : plus d'essai proposé, paiement annoncé")
 
-    # 4. Recharger : choix, où va l'argent, pas encore de paiement.
+    # 4. Recharger : choix, ce que coûte chaque usage (en gouttes), pas encore de paiement. Plus de « où va l'argent ».
     page.evaluate("ACT.go('recharge')"); page.wait_for_selector(".of-pack")
     page.click(".of-pack[data-v='1']"); page.wait_for_timeout(200)
     s = page.locator(".of section.card").inner_text()
-    verif(page.locator(".of-pack.on").get_attribute("aria-checked") == "true" and "Où vont tes 12 €" in s and "8,50 €" in s and "2 €" in s, "Pot de 850 gouttes : 12 € dont 8,50 € d'IA et 2 € de TVA")
+    verif(page.locator(".of-pack.on").get_attribute("aria-checked") == "true" and "Pot · 850 gouttes" in s and "2 à 4 gouttes" in s and "Où vont" not in s and "TVA" not in s, "Pot de 850 gouttes : coût des usages en gouttes, pas de répartition de l'argent")
     if cap: page.screenshot(path=f"{cap}/of-recharge-390.png", full_page=True)
     page.click("[data-act=ofpayer]"); page.wait_for_timeout(300)
     verif("bientôt" in page.locator("#toast, .toast").first.inner_text(), "« Payer » : le paiement arrive bientôt")
@@ -149,6 +149,25 @@
     verif("arrivent bientôt" in page.locator(".of-vide").inner_text(), "base sans 029 : « Les offres arrivent bientôt »")
     page.evaluate("ACT.go('reglages')"); page.wait_for_timeout(400)
     verif("Ton offre, tes gouttes" in page.locator(".rg-l[data-v=offre]").inner_text(), "Réglages : ligne neutre sans 029")
+
+    # 9. Paiement par carte en place (v5.92) : l'essai passe par Stripe, carte demandée ; « S'abonner » devient secondaire.
+    OF["base"] = True; OF["offre"] = "decouverte"; OF["ab"] = None; PM = []
+    def fonction_paiement(route):
+        req = route.request
+        if req.method == "OPTIONS": return route.fulfill(status=204, headers={**H, "Access-Control-Allow-Headers": "*", "Access-Control-Allow-Methods": "*"})
+        corps = req.post_data_json or {}; PM.append(corps)
+        if corps.get("action") == "etat": return route.fulfill(status=200, headers=H, body=json.dumps({"actif": True}))
+        return route.fulfill(status=200, headers=H, body=json.dumps({"url": url + "#stripe"}))
+    ctx.route(f"https://{REF}.supabase.co/functions/v1/paiement", fonction_paiement)
+    page.reload(); page.wait_for_selector(".ac-hero", timeout=15000)
+    page.evaluate("window.Noyau.offre.charger(true).then(() => ACT.go('offres'))"); page.wait_for_selector(".of-offre")
+    page.wait_for_function("document.querySelector('[data-act=ofessaicarte]')", timeout=8000)
+    r = page.locator(".of-offre").nth(1)
+    verif(r.locator("[data-act=ofessaicarte].main").count() == 1 and r.locator("[data-act=ofessai]").count() == 0 and r.locator("[data-act=ofabonner].main").count() == 0,
+          "paiement en place : « Essayer 30 jours » principal (Stripe), plus d'essai sans carte, « S'abonner » secondaire")
+    verif("demande ta carte" in page.locator(".of").inner_text(), "l'essai annonce la carte demandée")
+    r.locator("[data-act=ofessaicarte]").click(); page.wait_for_timeout(600)
+    verif(any(c.get("action") == "abonner" and c.get("essai") is True and c.get("offre") == "rucher" for c in PM), "essai envoyé à « paiement » avec essai: true")
 
     page.set_viewport_size({"width": 1280, "height": 900}); OF["base"] = True
     page.evaluate("window.Noyau.offre.charger(true).then(() => ACT.go('offres'))"); page.wait_for_selector(".of-offre")
