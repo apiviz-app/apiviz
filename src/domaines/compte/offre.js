@@ -3,7 +3,8 @@
 // - « offre » (Réglages › Offre et gouttes d'API) : offre en vigueur, jauge de gouttes, dépenses du mois, réglage de
 //   réponse par défaut, résiliation ; bloc « Équipe Apiviz » pour activer une offre ou créditer des gouttes sans payer.
 // - « offres » : les trois offres, au mois ou à l'année ; essai de 30 jours pour un responsable, une fois.
-// - « recharge » : sachets de gouttes et où va l'argent.
+// - « recharge » : sachets de gouttes et ce que coûte chaque usage, en gouttes (décision du 1er déc. 2026 : on ne
+//   montre plus où va l'argent).
 // Paiement par carte (migration 043, IT-27 deuxième partie) : la fonction serveur « paiement » ouvre la page Stripe
 // (abonnement ou recharge) ou l'espace client Stripe ; « stripe-webhook » écrit le résultat. Tant que la fonction n'est
 // pas là (ou sans clé Stripe), l'écran garde « Le paiement arrive bientôt ». Retour de Stripe : ?paiement=ok|recharge|
@@ -139,7 +140,7 @@ function ecranOffre() {
       ${mois.par_nature.length ? mois.par_nature.map((x) => `<div class="of-rang"><span>${esc(R.natureTexte(x.nature, x.nb))}</span><b>${esc(R.gouttesTexte(x.gouttes))}</b></div>`).join("")
         : '<p class="small">Aucune question à API ce mois-ci.</p>'}
       ${mois.par_membre.length > 1 ? `<div class="of-rang"><span class="small">Par membre</span><span>${mois.par_membre.map((x) => `${esc(prenom(x.email))} ${esc(String(Math.round(Number(x.gouttes))))}`).join(" · ")}</span></div>` : ""}
-      <p class="small">1 goutte = 1 centime de ce que l'IA nous coûte vraiment. Une question courante en prend 2 à 4, une facture 4 à 5. Une réponse en échec ne coûte rien.</p>
+      <p class="small">Une question courante prend 2 à 4 gouttes, une facture lue 4 à 5. Une réponse en échec ne coûte rien.</p>
     </section>`;
   const reglage = `<section class="card"><h2>Réponse d'API par défaut</h2>
       <div class="of-modes" role="group" aria-label="Réponse par défaut">
@@ -183,11 +184,15 @@ function ecranOffres() {
     else if (!o.prix_an_cts) { /* Découverte */ }
     else if (!d.responsable) gestes.push('<p class="small of-bientot">Seul un responsable de l\'exploitation peut changer d\'offre.</p>');
     else {
-      if (essaiPossible && o.essai_jours) gestes.push(`<button type="button" class="btn ${st.paiement ? "" : "main"}" data-act="ofessai" data-v="${esc(o.id)}">Essayer ${o.essai_jours} jours gratuitement</button>`);
+      // Décision du 1er déc. 2026 : avec le paiement en place, l'essai passe par Stripe, carte demandée (rien n'est débité
+      // avant la fin de l'essai). Sans paiement (bêta, équipe), l'essai reste sans carte (demarrer_essai, 029).
+      const essaiCarte = essaiPossible && o.essai_jours && st.paiement && !abonneWeb;
+      if (essaiCarte) gestes.push(`<button type="button" class="btn main" data-act="ofessaicarte" data-v="${esc(o.id)}">Essayer ${o.essai_jours} jours gratuitement</button>`);
+      else if (essaiPossible && o.essai_jours && !st.paiement) gestes.push(`<button type="button" class="btn main" data-act="ofessai" data-v="${esc(o.id)}">Essayer ${o.essai_jours} jours gratuitement</button>`);
       if (st.paiement && abonneWeb) gestes.push(ab.canal === "web"
         ? `<button type="button" class="btn" data-act="ofgerer">${ab.statut === "resilie" ? "Réactiver" : "Changer d'offre"} dans Gérer mon abonnement</button>`
         : '<p class="small">Ton abonnement se change depuis les réglages du téléphone.</p>');
-      else if (st.paiement) gestes.push(`<button type="button" class="btn main" data-act="ofabonner" data-v="${esc(o.id)}">${courante ? "Garder cette offre après l'essai" : "S'abonner"} · ${esc(R.prix(prixChoisi))} ${st.an ? "par an" : "par mois"}</button>`);
+      else if (st.paiement) gestes.push(`<button type="button" class="btn ${essaiCarte ? "" : "main"}" data-act="ofabonner" data-v="${esc(o.id)}">${courante ? "Garder cette offre après l'essai" : "S'abonner"} · ${esc(R.prix(prixChoisi))} ${st.an ? "par an" : "par mois"}</button>`);
       else if (!d.admin) gestes.push('<p class="small of-bientot">Le paiement arrive bientôt dans Apiviz.</p>');
       if (d.admin && !courante) gestes.push(`<button type="button" class="btn sm" data-act="ofadmin" data-v="${esc(o.id)}">Activer sans payer (équipe)</button>`);
     }
@@ -206,30 +211,25 @@ function ecranOffres() {
       <button type="button" class="${st.an ? "on" : ""}" aria-pressed="${st.an}" data-act="ofperiode" data-v="an">À l'année · 2 mois offerts</button>
     </div>
     ${st.offres.map(carte).join("")}
-    <p class="small">Une limite ne bloque jamais la lecture ni une saisie au rucher. Les gouttes du forfait se renouvellent chaque mois ; celles que tu recharges ne se perdent pas.${st.paiement ? " Paiement par carte sécurisé par Stripe, résiliable à tout moment ; pendant un essai en cours, la carte n'est débitée qu'à sa fin." : ""}</p>
+    <p class="small">Une limite ne bloque jamais la lecture ni une saisie au rucher. Les gouttes du mois se remplissent à nouveau chaque mois, sans report ; celles que tu recharges ne se perdent pas.${st.paiement ? " Paiement par carte sécurisé par Stripe, résiliable à tout moment. L'essai gratuit demande ta carte, mais rien n'est débité avant sa fin, et tu es prévenu avant ; tu peux l'arrêter d'ici là sans rien payer." : ""}</p>
   </div>`);
 }
 
 // ---------- Recharge ----------
-/** Où vont les euros d'une recharge : coût de l'IA, TVA, frais de paiement, Apiviz (centimes). */
-export function repartition(p) {
-  const tva = Math.round(p.prix_cts - p.prix_cts / 1.2), frais = Math.round(p.prix_cts * 0.015 + 25), ia = p.gouttes;
-  return { ia, tva, frais, apiviz: p.prix_cts - ia - tva - frais };
-}
 
 function ecranRecharge() {
   const d = offreConnue();
   if (!d) return attente("Recharger des gouttes");
   verifierPaiement();
-  const p = R.RECHARGES[st.pack] || R.RECHARGES[0], r = repartition(p);
-  const ligne = (classe, texte, cts) => `<div class="of-rang"><span><i class="of-pt ${classe}" aria-hidden="true"></i>${texte}</span><b>${esc(R.prix(cts))}</b></div>`;
-  const barre = ["ia", "tva", "frais", "apiviz"].map((k) => `<i class="${k}" style="width:${(r[k] / p.prix_cts * 100).toFixed(1)}%"></i>`).join("");
+  const p = R.RECHARGES[st.pack] || R.RECHARGES[0];
   shell("Recharger des gouttes", "", "", `<div class="of">
-    <p class="small">Il te reste ${esc(R.gouttesTexte(d.gouttes.total))}. Les recharges sont vendues au prix coûtant de l'IA, plus de quoi couvrir les frais ; elles passent après les gouttes du forfait et ne se perdent pas.</p>
+    <p class="small">Il te reste ${esc(R.gouttesTexte(d.gouttes.total))}. Les gouttes rechargées servent une fois celles du mois épuisées, et ne se perdent pas.</p>
     <div class="of-packs" role="radiogroup" aria-label="Recharge">${R.RECHARGES.map((x, i) => `<button type="button" role="radio" aria-checked="${i === st.pack}" class="of-pack ${i === st.pack ? "on" : ""}" data-act="ofpack" data-v="${i}">
       <span><b>${esc(x.nom)}</b><span class="small">${x.gouttes} gouttes · ${esc(R.environQuestions(x.gouttes))}</span></span><b class="of-pack-prix">${esc(R.prix(x.prix_cts))}</b></button>`).join("")}</div>
-    <section class="card"><h2>Où vont tes ${esc(R.prix(p.prix_cts))}</h2><div class="of-barre" aria-hidden="true">${barre}</div>
-      ${ligne("ia", "Coût réel de l'IA", r.ia)}${ligne("tva", "TVA (20 %)", r.tva)}${ligne("frais", "Frais de paiement", r.frais)}${ligne("apiviz", "Apiviz", r.apiviz)}
+    <section class="card"><h2>${esc(p.nom)} · ${esc(String(p.gouttes))} gouttes</h2>
+      <div class="of-rang"><span>Une question courante à API</span><b>2 à 4 gouttes</b></div>
+      <div class="of-rang"><span>Une facture lue</span><b>4 à 5 gouttes</b></div>
+      <div class="of-rang"><span>Une réponse rapide</span><b>moins d'1 goutte</b></div>
     </section>
     ${st.paiement || !d.admin ? `<button type="button" class="btn main" data-act="ofpayer">Payer ${esc(R.prix(p.prix_cts))}</button>` : ""}
     ${d.admin ? `<button type="button" class="btn ${st.paiement ? "sm" : "main"}" data-act="ofcrediter" data-v="${p.gouttes}">Créditer ${p.gouttes} gouttes sans payer (équipe)</button>` : ""}
@@ -255,6 +255,7 @@ export const actions = {
     : toast("Le paiement arrive bientôt dans Apiviz. En attendant, l'équipe peut créditer des gouttes à la demande.")),
   ofabonner: (id) => allerPayer({ action: "abonner", offre: id, periode: st.an ? "an" : "mois" }).catch(fail),
   ofgerer: () => allerPayer({ action: "gerer" }).catch(fail),
+  ofessaicarte: (id) => allerPayer({ action: "abonner", offre: id, periode: st.an ? "an" : "mois", essai: true }).catch(fail),
   ofessai: (id) => appliquer(sb.rpc("demarrer_essai", { p_offre: id }), "Essai démarré : 30 jours offerts.").then(() => ACT.go("offre")).catch(fail),
   ofresilier: () => {
     const essai = st.data?.abonnement?.statut === "essai";

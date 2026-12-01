@@ -57,13 +57,6 @@
 .of-pack b{font-size:var(--t-l)}
 .of-pack.on{border:2px solid var(--pine);background:var(--cire)}
 .of-pack-prix{font-family:'Bricolage Grotesque',system-ui,sans-serif;font-size:var(--t-xl)!important}
-.of-barre{display:flex;height:14px;border-radius:var(--r-pill);overflow:hidden;margin-bottom:6px}
-.of-barre i,.of-pt{display:block}
-.of-pt{width:10px;height:10px;border-radius:3px;display:inline-block}
-.of .ia{background:var(--honey)}
-.of .tva{background:var(--line2)}
-.of .frais{background:var(--muted)}
-.of .apiviz{background:var(--pine)}
 .of>.btn.main{min-height:52px;justify-content:center}
 
 .of-equipe{border-style:dashed}

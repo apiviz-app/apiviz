@@ -49,11 +49,11 @@ Janvier et février, on ouvre peu les ruches. Une bêta qui ne demande que des v
 groupes d'apiculteurs sur les réseaux sociaux et forums, magasins de matériel apicole, marchés de producteurs, et les
 50 à 100 clients du miel de Bee's Brothers (certains ont des ruches ou en connaissent).
 
-## 4. Ce qu'on leur offre (à décider)
+## 4. Ce qu'on leur offre (décidé le 1er déc. 2026)
 
 - Offre **Exploitation** pendant toute la bêta, avec des gouttes d'API (bloc « Équipe Apiviz » › Activer sans payer,
   Créditer des gouttes) ;
-- en remerciement : **[un an d'offre Rucher offert à l'ouverture]** pour ceux qui ont fait au moins 4 points ou
+- en remerciement : **un an d'offre Rucher offert à l'ouverture** pour ceux qui ont fait au moins 4 points ou
   formulaires ;
 - leur nom (s'ils veulent) dans une page « Merci aux premiers apiculteurs » de apiviz.fr.
 

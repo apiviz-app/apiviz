@@ -1,5 +1,5 @@
 // Apiviz — offres et gouttes d'API (IT-27, migration 029) : règles d'affichage. Fonctions pures, testées par
-// tests/unitaires/gouttes.test.mjs. 1 goutte = 1 centime d'euro de coût IA réel.
+// tests/unitaires/gouttes.test.mjs. En interne, 1 goutte = 1 centime de coût IA réel ; ce n'est plus affiché (1er déc. 2026).
 
 /** Une question courante coûte environ 3 gouttes (2 à 4 selon les données lues) : base de l'équivalence affichée. */
 export const GOUTTES_PAR_QUESTION = 3;

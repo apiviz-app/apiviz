@@ -209,7 +209,7 @@ function volet(st, bas = false) {
     <div class="gv-corps" id="gvCorps"${ouvert ? "" : " hidden"}>${modes}${jauge}
       ${v.alerte ? `<div class="gv-alerte">${Apiviz.compagnon("attention", 30)}<span>${esc(v.alerte)}</span><button type="button" class="btn sm" data-act="apimode" data-v="rapide">Passer en Rapide</button></div>` : ""}
       ${v.vide ? '<div class="gv-deux"><button type="button" class="btn main" data-act="go" data-v="recharge">Recharger</button><button type="button" class="btn" data-act="go" data-v="offres">Voir les offres</button></div>' : ""}
-      <p class="gv-puces"><span>1 goutte = 1 centime</span>${Voix.disponible() ? "<span>Voix d’API gratuite</span>" : ""}<span>Pas de réponse, pas de goutte</span></p>
+      <p class="gv-puces"><span>Gouttes remplies chaque mois</span>${Voix.disponible() ? "<span>Voix d’API gratuite</span>" : ""}<span>Pas de réponse, pas de goutte</span></p>
     </div></div>`;
 }
 
