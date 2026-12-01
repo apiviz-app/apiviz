@@ -15,7 +15,27 @@ import { TYPES as TYPES_R } from "./regles-notifications.js";
 const e = (t) => (typeof esc == "function" ? esc(t) : String(t ?? ""));
 const memo = (k, v) => { try { if (v === undefined) return localStorage.getItem(k); if (v === null) localStorage.removeItem(k); else localStorage.setItem(k, v); } catch { return null; } return v; };
 const calme = () => typeof matchMedia == "function" && matchMedia("(prefers-reduced-motion: reduce)").matches;
-const st = { ecran: "bienvenue", diapo: 0, minuteur: null };
+const st = { ecran: "bienvenue", diapo: 0, minuteur: null, offres: null, offresEnVol: false };
+const CLE_OFFRES = "apiviz-offres-base";
+
+/** Offres lues dans la base (029), la base fait foi ; la dernière lecture sert hors ligne. */
+function offresConnues() {
+  if (st.offres) return st.offres;
+  try { const m = JSON.parse(memo(CLE_OFFRES) || "null"); if (Array.isArray(m) && m.length) st.offres = m; } catch { /* rien */ }
+  return st.offres;
+}
+function chargerOffres() {
+  if (st.offresEnVol || typeof sb == "undefined") return;
+  st.offresEnVol = true;
+  Promise.resolve(sb.from("offres").select("id,nom,ordre,prix_mois_cts,prix_an_cts,gouttes_mois,ruches_max,membres_max,avantages,active").eq("active", true).order("ordre"))
+    .then(({ data, error }) => {
+      const o = !error && R.offresDepuisBase(data);
+      if (o && o.length) {
+        st.offres = o; memo(CLE_OFFRES, JSON.stringify(o));
+        if (st.diapo === 3 && document.querySelector('[data-ecran="connaissance"]')) ecranConnaissance();
+      }
+    }).catch(() => {}).finally(() => { st.offresEnVol = false; });
+}
 const DUREE_DIAPO = 6000;
 
 const OK = '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" aria-hidden="true"><path d="M5 12l5 5L20 7"/></svg>';
@@ -72,8 +92,11 @@ function diapositive(i) {
   }
   let d = 0.15;
   const ligne = (t, icone) => { d += 0.15; return `<li class="ar-l" style="--d:${d.toFixed(2)}s"><span class="ar-ok">${icone}</span>${e(t)}</li>`; };
-  const cartes = R.OFFRES.map((o, k) => {
-    const avant = k ? `<span class="ar-tout">Tout ${e(R.OFFRES[k - 1].nom)}, et en plus :</span>` : "";
+  const offres = offresConnues();
+  if (!offres) return `<div class="ar-diapo ar-offres"><h1 class="ar-titre ar-m">Gratuit pour commencer. Plus loin quand tu veux.</h1>
+    <p class="ar-sous ar-m" style="--d:.3s">L’offre Découverte est gratuite. Les autres offres et leurs prix s’affichent dès que le réseau revient, et dans Réglages › Offre une fois ton compte créé.</p></div>`;
+  const cartes = offres.map((o, k) => {
+    const avant = k ? `<span class="ar-tout">Tout ${e(offres[k - 1].nom)}, et en plus :</span>` : "";
     const html = `<div class="ar-offre ${k ? "ar-plus" : "ar-gratuit"} ar-m" style="--d:${d.toFixed(2)}s"><div class="ar-offre-t"><b>${e(o.nom)}</b><b class="ar-prix">${e(R.prixOffre(o))}</b></div>
       <span class="ar-limite">${e(R.limitesOffre(o))}</span>${avant}<ul>${o.plus.map((t) => ligne(t, k ? PLUS : OK)).join("")}</ul></div>`;
     d += 0.15;
@@ -85,6 +108,7 @@ function diapositive(i) {
 
 function ecranConnaissance() {
   arreterMinuteur();
+  if (!st.offres) chargerOffres();
   const i = st.diapo, dernier = i === 3, auto = !calme();
   const barres = [0, 1, 2, 3].map((k) => `<button type="button" class="ar-barre${k < i ? " faite" : k === i ? " on" : ""}" data-act="ardiapo" data-v="${k}" aria-label="Diapositive ${k + 1} sur 4"${k === i ? ' aria-current="step"' : ""}><i${k === i && auto && !dernier ? ` style="animation-duration:${DUREE_DIAPO}ms"` : ""}></i></button>`).join("");
   $app.innerHTML = `<div class="ar ar-sombre ar-histoire" data-ecran="connaissance" data-diapo="${i}">

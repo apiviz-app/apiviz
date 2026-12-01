@@ -15,17 +15,17 @@ export function doitAccueillir({ session, recuperation, invitation, message, dej
 }
 
 /**
- * Les trois offres, telles que la migration 029 les crée (table offres) : la diapositive « Ce qui est gratuit, et ce qui
- * va plus loin » les montre avant le compte, quand la base ne se lit pas encore. Un test vérifie qu'elles suivent 029.
+ * Offres de la diapositive « Gratuit pour commencer » : lues dans la table offres (029), qui fait foi (décision du
+ * 1er déc. 2026 : aucun prix écrit dans le code). La dernière lecture est gardée sur l'appareil pour l'affichage hors
+ * ligne ; sans aucune lecture, la diapositive le dit au lieu d'inventer un prix.
  */
-export const OFFRES = [
-  { id: "decouverte", nom: "Découverte", prix_mois_cts: 0, prix_an_cts: 0, ruches_max: 10, membres_max: 2, gouttes_mois: 30,
-    plus: ["Visites au doigt et à la voix, même sans réseau", "Fiche de chaque colonie, météo du rucher, agenda", "Récoltes, stock de miel et ventes"] },
-  { id: "rucher", nom: "Rucher", prix_mois_cts: 390, prix_an_cts: 3900, ruches_max: 50, membres_max: 5, gouttes_mois: 200,
-    plus: ["API lit tes factures et remplit tes achats", "Étiquettes de pots, commandes en ligne", "Export comptable"] },
-  { id: "exploitation", nom: "Exploitation", prix_mois_cts: 1190, prix_an_cts: 11900, ruches_max: null, membres_max: null, gouttes_mois: 600,
-    plus: ["Plusieurs exploitations, rôles et journal d’audit", "Registre d’élevage et traçabilité complète", "Réponse sous 48 h au support"] },
-];
+export function offresDepuisBase(lignes) {
+  return (Array.isArray(lignes) ? lignes : []).filter((o) => o && o.id && o.nom && o.active !== false)
+    .sort((x, y) => (x.ordre ?? 0) - (y.ordre ?? 0))
+    .map((o) => ({ id: o.id, nom: o.nom, prix_mois_cts: Number(o.prix_mois_cts) || 0, prix_an_cts: Number(o.prix_an_cts) || 0,
+      ruches_max: o.ruches_max ?? null, membres_max: o.membres_max ?? null, gouttes_mois: Number(o.gouttes_mois) || 0,
+      plus: (o.avantages || []).filter(Boolean) }));
+}
 
 /** « Gratuit », « 3,90 € / mois », « 11,90 € / mois ». */
 export function prixOffre(o) {
@@ -37,7 +37,9 @@ export function prixOffre(o) {
 /** « Jusqu'à 10 ruches et 2 personnes », « Ruches et personnes sans limite ». */
 export function limitesOffre(o) {
   if (!o.ruches_max && !o.membres_max) return "Ruches et personnes sans limite";
-  return `Jusqu’à ${o.ruches_max} ruches et ${o.membres_max} personnes`;
+  if (!o.membres_max) return `Jusqu’à ${o.ruches_max} ruches, personnes sans limite`;
+  if (!o.ruches_max) return `Ruches sans limite, jusqu’à ${o.membres_max} personne${o.membres_max > 1 ? "s" : ""}`;
+  return `Jusqu’à ${o.ruches_max} ruches et ${o.membres_max} personne${o.membres_max > 1 ? "s" : ""}`;
 }
 
 // ---------- « Tu en es où ? » : rubriques proposées ----------

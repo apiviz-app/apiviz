@@ -14,6 +14,11 @@
         inscrit.append(r.post_data_json or {})
         route.fulfill(status=200, headers={"Access-Control-Allow-Origin": "*", "Content-Type": "application/json"}, body=_json.dumps({"id": "u2", "email": "camille@exemple.fr", "user_metadata": {}, "identities": [{"id": "x"}]}))
     ctx.route("**/auth/v1/signup**", auth)
+    # La diapositive des offres lit la table offres (la base fait foi, 1er déc. 2026) : valeurs de 029.
+    DATA["offres"] = [
+        {"id": "decouverte", "nom": "Découverte", "ordre": 1, "prix_mois_cts": 0, "prix_an_cts": 0, "gouttes_mois": 30, "ruches_max": 10, "membres_max": 2, "avantages": ["Visites, stock de miel, ventes, comptes", "Hors ligne au rucher"], "active": True},
+        {"id": "rucher", "nom": "Rucher", "ordre": 2, "prix_mois_cts": 390, "prix_an_cts": 3900, "gouttes_mois": 200, "ruches_max": 50, "membres_max": 5, "avantages": ["API lit tes factures et remplit tes achats", "Étiquettes de pots, commandes en ligne", "Export comptable"], "active": True},
+        {"id": "exploitation", "nom": "Exploitation", "ordre": 3, "prix_mois_cts": 1190, "prix_an_cts": 11900, "gouttes_mois": 600, "ruches_max": None, "membres_max": None, "avantages": ["Plusieurs exploitations, rôles et journal d'audit", "Registre d'élevage et traçabilité complète", "Réponse sous 48 h au support"], "active": True}]
     page.emulate_media(reduced_motion="reduce")
     page.goto(url); page.wait_for_selector("text=/Bonjour|Bonsoir/", timeout=15000)
 
@@ -33,9 +38,10 @@
     page.click(".ar-scene"); page.wait_for_selector(".ar[data-diapo='2']")
     verif("De la ruche au pot" in page.locator(".ar-scene").inner_text(), "un toucher sur l'écran avance : au bureau")
     page.click(".ar-barre >> nth=3"); page.wait_for_selector(".ar[data-diapo='3']")
+    page.wait_for_selector(".ar-offre", timeout=5000)
     t = page.locator(".ar-scene").inner_text()
     verif(page.locator(".ar-offre").count() == 3 and "Gratuit" in t and "3,90 € / mois" in t and "11,90 € / mois" in t and "Jusqu’à 10 ruches et 2 personnes" in t, "les trois offres de la base, avec prix et limites")
-    verif(page.locator(".ar-l").count() >= 9, "chaque offre montre ce qu'elle apporte, ligne par ligne")
+    verif(page.locator(".ar-l").count() == 8, "chaque offre montre ce qu'elle apporte, ligne par ligne (avantages de la base)")
     shot("1b-offres")
     page.click("[data-act=arcommencer]"); page.wait_for_selector("form[data-form=auth] [name=prenom]")
     verif(page.locator(".auth.cx").get_attribute("data-mode") == "up" and page.locator("[name=age15]").count() == 1, "Créer mon compte : prénom, e-mail, mot de passe, 15 ans ou plus")

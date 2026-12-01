@@ -9,25 +9,29 @@ test("bienvenue : seulement sans session, sans invitation ni message, jamais vue
   for (const k of ["session", "recuperation", "invitation", "message", "dejaVue", "modeChoisi"]) assert.equal(R.doitAccueillir({ [k]: true }), false, k);
 });
 
-test("les offres présentées suivent la migration 029 (prix, ruches, personnes, gouttes)", () => {
-  const sql = readFileSync(new URL("../../migrations/029-offres-gouttes.sql", import.meta.url), "utf8");
-  for (const o of R.OFFRES) {
-    const m = sql.match(new RegExp(`\\('${o.id}', '([^']+)', \\d+, (\\d+), (\\d+), (\\d+), (null|\\d+), (null|\\d+)`));
-    assert.ok(m, `offre ${o.id} introuvable dans 029`);
-    const [, nom, mois, an, gouttes, ruches, membres] = m;
-    assert.equal(o.nom, nom);
-    assert.equal(o.prix_mois_cts, Number(mois));
-    assert.equal(o.prix_an_cts, Number(an));
-    assert.equal(o.gouttes_mois, Number(gouttes));
-    assert.equal(o.ruches_max, ruches === "null" ? null : Number(ruches));
-    assert.equal(o.membres_max, membres === "null" ? null : Number(membres));
-  }
+// Décision du 1er déc. 2026 : la base fait foi, aucune offre n'est écrite dans le code.
+const BASE = [
+  { id: "exploitation", nom: "Exploitation", ordre: 3, prix_mois_cts: 1190, prix_an_cts: 11900, gouttes_mois: 600, ruches_max: null, membres_max: null, avantages: ["Rôles"], active: true },
+  { id: "decouverte", nom: "Découverte", ordre: 1, prix_mois_cts: 0, prix_an_cts: 0, gouttes_mois: 30, ruches_max: 10, membres_max: 2, avantages: ["Hors ligne", ""], active: true },
+  { id: "rucher", nom: "Rucher", ordre: 2, prix_mois_cts: 390, prix_an_cts: 3900, gouttes_mois: 200, ruches_max: 50, membres_max: 1, avantages: [], active: true },
+  { id: "vieille", nom: "Ancienne", ordre: 4, prix_mois_cts: 100, active: false },
+];
+
+test("les offres présentées viennent de la base : ordre, offres inactives écartées, avantages", () => {
+  const o = R.offresDepuisBase(BASE);
+  assert.deepEqual(o.map((x) => x.id), ["decouverte", "rucher", "exploitation"]);
+  assert.deepEqual(o[0].plus, ["Hors ligne"]);
+  assert.deepEqual(R.offresDepuisBase(null), []);
+  assert.ok(!/prix_mois_cts:\s*\d/.test(readFileSync(new URL("../../src/domaines/compte/regles-arrivee.js", import.meta.url), "utf8")), "aucun prix écrit dans le code");
 });
 
 test("prix et limites affichés", () => {
-  assert.deepEqual(R.OFFRES.map(R.prixOffre), ["Gratuit", "3,90 € / mois", "11,90 € / mois"]);
-  assert.equal(R.limitesOffre(R.OFFRES[0]), "Jusqu’à 10 ruches et 2 personnes");
-  assert.equal(R.limitesOffre(R.OFFRES[2]), "Ruches et personnes sans limite");
+  const o = R.offresDepuisBase(BASE);
+  assert.deepEqual(o.map(R.prixOffre), ["Gratuit", "3,90 € / mois", "11,90 € / mois"]);
+  assert.equal(R.limitesOffre(o[0]), "Jusqu’à 10 ruches et 2 personnes");
+  assert.equal(R.limitesOffre(o[1]), "Jusqu’à 50 ruches et 1 personne");
+  assert.equal(R.limitesOffre(o[2]), "Ruches et personnes sans limite");
+  assert.equal(R.limitesOffre({ ruches_max: 50, membres_max: null }), "Jusqu’à 50 ruches, personnes sans limite");
 });
 
 test("rubriques proposées : débutant sans Matériel ni Finances, sans vente sans Ventes", () => {

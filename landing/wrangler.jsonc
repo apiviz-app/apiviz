@@ -10,5 +10,10 @@
     { "pattern": "www.apiviz.fr", "custom_domain": true }
   ],
   "workers_dev": false,
+  // Base de production, lue sans compte pour la liste des offres (clé publique, comme config.js de l'application).
+  "vars": {
+    "SUPABASE_URL": "https://xkucyqzlqfeyuomrtjbu.supabase.co",
+    "SUPABASE_CLE": "sb_publishable_KiQ7LZ59QdgSEWe2LNAPfA_NZhK_Mad"
+  },
   "observability": { "enabled": true }
 }
