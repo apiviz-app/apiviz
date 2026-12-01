@@ -18,9 +18,10 @@ Prix toutes taxes comprises, en euros, affichés dans Réglages › Offre au mom
 | Rucher | 3,90 € | 39,00 € | 50 ruches, 5 membres, 200 gouttes par mois |
 | Exploitation | 11,90 € | 119,00 € | ruches et membres sans limite, 600 gouttes par mois |
 
-Les gouttes servent à interroger l'assistant API et à faire lire des factures ou un carnet (1 goutte correspond à
-1 centime du coût réel de l'intelligence artificielle). Les gouttes du mois non utilisées [DÉCISION : sont perdues /
-reportées] ; les gouttes achetées en recharge restent valables [DÉCISION : 12 mois].
+Les gouttes servent à interroger l'assistant API et à faire lire des factures ou un carnet. Le nombre de gouttes
+qu'une demande consomme est indiqué dans l'application avant et après la demande. Les gouttes de l'offre sont
+remises à leur niveau chaque mois ; celles qui n'ont pas été utilisées ne sont pas reportées au mois suivant. Les
+gouttes achetées en recharge servent une fois celles du mois épuisées et ne sont pas perdues tant que le compte existe.
 [À vérifier avec le comptable : taux de TVA, ou franchise en base.]
 
 ## 3. Essai gratuit

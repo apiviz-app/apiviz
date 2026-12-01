@@ -5,6 +5,30 @@ le 6 nov. 2026). Avant : v5.16 (`ab93c53`) le matin même, v5.14 (`554f98f`) jus
 Bases `apidoo` et `apidoo-test` : 000 à 013, structure identique (relevé `migrations/releves/structure-2026-11-06-apres-013.json`).
 `apidoo-test` a aussi 014 (IT-04, 6 nov. 2026) ; **014 en attente pour `apidoo`**.
 
+## v5.92 · à publier en recette · décisions du 1er déc. (gouttes, essai avec carte, bêta)
+Pas de migration. Fonction serveur « paiement » modifiée (à redéployer : « Fonctions serveur » › recette).
+Décisions de Pierre-Louis du 1er déc. 2026.
+
+Pour l'apiculteur :
+1. **Gouttes** : on ne montre plus ce que l'IA coûte ni où va l'argent d'une recharge (« 1 goutte = 1 centime »,
+   « prix coûtant », barre IA / TVA / frais / Apiviz retirés). Restent la jauge du mois et ce que coûte chaque usage,
+   en gouttes. Les gouttes du mois ne sont pas reportées (c'était déjà le cas ; c'est maintenant écrit).
+2. **Essai gratuit avec carte** : quand le paiement par carte est en place, « Essayer 30 jours gratuitement » ouvre la
+   page Stripe, carte demandée, rien n'est débité avant la fin de l'essai ; sans carte valable à la fin, l'abonnement
+   s'arrête. Sans paiement (bêta), l'essai reste sans carte.
+
+Pour l'équipe :
+- `paiement` accepte `essai: true` (une fois par exploitation, depuis Découverte, durée = `offres.essai_jours`) :
+  `trial_period_days`, `payment_method_collection: always`, fin d'essai sans carte → annulation.
+- Stripe › Paramètres › Facturation › E-mails clients : activer le rappel de fin d'essai (7 jours avant, prévu par les CGV).
+- CGV : gouttes non reportées, recharges sans date limite. `BETA.md` : un an de Rucher offert à l'ouverture.
+
+À vérifier (recette, mode test Stripe) :
+- [ ] Exploitation en Découverte, essai jamais utilisé → Choisir une offre › Rucher › « Essayer 30 jours » → page Stripe
+      qui demande la carte et annonce 30 jours gratuits → retour : Rucher, « essai jusqu'au … ».
+- [ ] Même exploitation : plus de bouton d'essai.
+- [ ] Recharger : plus de « Où vont tes … € », le coût des usages en gouttes à la place.
+
 ## v5.91 · à publier en recette · paiement par carte (Stripe, mode test d'abord)
 **Migration 043** (additive, ne casse pas l'ancienne version ; d'abord `apidoo-test`). **Deux nouvelles fonctions
 serveur** : « paiement » et « stripe-webhook ». Demande de Pierre-Louis du 27 nov. 2026 : « construis toute la partie
