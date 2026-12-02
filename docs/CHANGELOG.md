@@ -5,6 +5,31 @@ le 6 nov. 2026). Avant : v5.16 (`ab93c53`) le matin même, v5.14 (`554f98f`) jus
 Bases `apidoo` et `apidoo-test` : 000 à 013, structure identique (relevé `migrations/releves/structure-2026-11-06-apres-013.json`).
 `apidoo-test` a aussi 014 (IT-04, 6 nov. 2026) ; **014 en attente pour `apidoo`**.
 
+## v5.93 · à publier en recette · la base fait foi pour les offres ; landing simplifiée
+Pas de migration. Décision de Pierre-Louis du 1er déc. 2026 : « dès qu'on lit une information, c'est la base de données
+qui fait foi ».
+
+Pour l'apiculteur :
+1. **« Faisons connaissance »** (avant le compte) : les trois offres, leurs prix, limites et avantages sont lus dans la
+   table `offres`, plus écrits dans le code. La dernière lecture est gardée sur l'appareil pour l'affichage hors ligne ;
+   sans aucune lecture, la diapositive dit que les prix s'afficheront avec le réseau.
+2. **apiviz.fr** : nouvelle landing, celle de la maquette « landing page simplifiée » (20 nov.) : héros avec le vrai
+   écran d'accueil, « Voyez apiviz à l'œuvre » en six onglets (photo au rucher + vrai écran), ordinateur, API, offres,
+   questions, dernier appel. Les offres sont écrites par le Worker à partir de la base de production (mises à jour en
+   10 minutes au plus) ; si la base ne répond pas, la page le dit, sans prix inventé.
+
+Pour l'équipe :
+- `landing/lib/offres.js` (testé par `tests/unitaires/landing-offres.test.mjs`, qui vérifie aussi qu'aucun prix n'est
+  écrit dans la page) ; `landing/src.js` lit `offres` avec la clé publique (variables dans `landing/wrangler.jsonc`).
+- Captures de l'application régénérées par les tests (base simulée, exploitation « Bee's Brothers ») dans
+  `landing/public/img/app/` ; photos : celles déjà dans `landing/public/img/` (Unsplash).
+- L'action « Mise en ligne de la landing » vérifie maintenant la nouvelle page et la présence des offres.
+
+À vérifier :
+- [ ] Recette locale : `cd landing && npx wrangler@4 dev` → les trois offres apparaissent avec les prix de la base.
+- [ ] Modifier un prix dans `offres` (recette) : l'écran « Faisons connaissance » le montre au prochain affichage.
+- [ ] apiviz.fr sur téléphone : onglets, offres, rien ne dépasse.
+
 ## v5.92 · à publier en recette · décisions du 1er déc. (gouttes, essai avec carte, bêta)
 Pas de migration. Fonction serveur « paiement » modifiée (à redéployer : « Fonctions serveur » › recette).
 Décisions de Pierre-Louis du 1er déc. 2026.

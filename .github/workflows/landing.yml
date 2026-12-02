@@ -46,5 +46,5 @@ jobs:
           sleep 10
           code=$(curl -s -o /tmp/page.html -w '%{http_code}' https://apiviz.fr/)
           [ "$code" = 200 ] || { echo "::error::apiviz.fr répond $code."; exit 1; }
-          grep -q 'Lancé en trois gestes' /tmp/page.html && echo "Nouvelle page en ligne sur https://apiviz.fr/" >> "$GITHUB_STEP_SUMMARY" \
-            || echo "::warning::apiviz.fr répond, mais pas encore avec la nouvelle page (cache Cloudflare). Recharger dans une minute."
+          grep -q 'Voyez apiviz à l' /tmp/page.html && grep -qE 'class="offre( forte)?"' /tmp/page.html && echo "Nouvelle page en ligne sur https://apiviz.fr/" >> "$GITHUB_STEP_SUMMARY" \
+            || echo "::warning::apiviz.fr répond, mais sans la nouvelle page ou sans les offres de la base (cache Cloudflare, ou base injoignable). Recharger dans une minute."
