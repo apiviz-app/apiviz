@@ -92,3 +92,9 @@
 #   secrets Supabase STRIPE_CLE et STRIPE_WEBHOOK_SECRET sur chaque projet (clés de test en recette, réelles en
 #   production) ; point de terminaison webhook et espace client configurés dans Stripe (docs/PAIEMENT.md).
 #   Sans STRIPE_CLE : l'application garde « Le paiement arrive bientôt ».
+# 044-visite-sans-defaut-fin-traitement.sql (PR claude/correctifs-bloquants-5-dec, v5.94) : visite sans valeur par défaut
+#   (activite, provisions, reine facultatives ; creer_visite avec nullif), fin de traitement contrôlée (déclencheur
+#   visites_retrait_apres_pose). Après 043. Ne casse pas l'ancienne version à l'écriture ; à la lecture, une visite sans ces
+#   valeurs s'affiche sans elles. APPLIQUÉE sur apidoo-test le 5 déc. 2026 à 14 h 45 par Claude (vérifié : colonnes facultatives, déclencheur présent) ; apidoo
+#   avec l'accord de Pierre-Louis (la mise en ligne en production le fait si BASE_PRODUCTION existe). OBLIGATOIRE avant la
+#   v5.94 en production : sans elle, une visite enregistrée sans activité, provisions ou reine est refusée par la base.

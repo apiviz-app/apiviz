@@ -15,3 +15,8 @@
   th,td{font-size:10pt;padding:5px 6px}
   *{animation:none!important}
 }
+/* v5.94 : message sous « Fin du traitement », statut du produit au registre (test du 5 déc. 2026, n° 1 et 2). */
+.rg-erreur{margin:-4px 0 0;color:var(--crit);font-size:15px;font-weight:600}
+#v_retrait[aria-invalid=true]{border-color:var(--crit);box-shadow:0 0 0 2px color-mix(in srgb,var(--crit) 25%,transparent)}
+.rg-statut{margin-left:4px;white-space:nowrap}
+.rg-autre[hidden]{display:none!important}

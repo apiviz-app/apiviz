@@ -47,6 +47,7 @@ const VR = (() => {
     const s = S.visite;
     const cibles = s.multi ? [...s.ruches] : [s.ruche_id].filter(Boolean);
     if (!cibles.length) throw new Error("Choisis une ruche");
+    if (typeof RG != "undefined") RG.verifier(s); // v5.94 : fin de traitement entre la pose et 6 mois après
     const intrants = Object.entries(s.q).filter(([, q]) => q > 0).map(([article_id, quantite]) => ({ article_id, quantite }));
     for (const x of intrants) { // le stock doit suffire pour toutes les ruches
       const a = byId(S.d.articles, x.article_id);
@@ -59,7 +60,7 @@ const VR = (() => {
     const faites = [], charges = []; let local = false;
     const R = Regles.visites, duree_s = R.dureeDepuis(s.debut); // v5.49 : durée de la saisie, nouveaux champs
     for (const id of cibles) {
-      const { multi, ruches, q, debut, signes, signes_importance, ...reste } = s; // signes : envoyés après (IT-12)
+      const { multi, ruches, q, debut, signes, signes_importance, _trt_autre, ...reste } = s; // signes : envoyés après (IT-12)
       const p = { ...reste, ruche_id: id, couvain: s.couvain === "Non vu" ? "" : s.couvain, intrants,
         force: R.forceVersBase(s.force), oeufs_vus: R.oeufsVersBase(s.oeufs_vus), cellules_royales: s.cellules_royales || "", duree_s };
       const { data, error, local: hl } = await appel("creer_visite", { p });

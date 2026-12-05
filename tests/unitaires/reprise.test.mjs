@@ -82,7 +82,7 @@ test("visite reprise : champs lus observés, mention « repris du carnet », ét
   assert.deepEqual(p.observes, ["reine", "provisions", "oeufs_vus", "poids_kg", "note"]);
   assert.equal(p.note, "hausse (repris du carnet)");
   assert.equal(p.etat, "À surveiller");
-  assert.equal(p.activite, "Normale");
+  assert.equal(p.activite, "", "colonne absente du carnet : non renseignée (v5.94)");
   assert.equal(R.texteImport(8, 14), "8 ruches et 14 visites");
   assert.equal(R.texteImport(1, 0), "1 ruche");
 });

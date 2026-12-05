@@ -1345,10 +1345,11 @@ function viewPrevisions() {
     <section class="card tbl"><h2>Budget ${annee}</h2><p class="small pad">Touche un poste pour d\xE9finir son montant. Budget de d\xE9penses : ${eur0(budgetDepenses)}. R\xE9sultat budg\xE9t\xE9 : ${eur0(budgetDe("Ventes de miel") - budgetDepenses)}.</p>${table(["Poste", "#Budget", "#R\xE9alis\xE9", "#Avancement"], lignesBudget, "")}</section>`,
   );
 }
+// v5.94 (test du 5 déc. 2026, n° 37) : une tâche échue le dit en toutes lettres, pas seulement en rouge.
 function taskRow(tache) {
   const enRetard = !tache.faite && tache.echeance && tache.echeance < today(),
     nomRuche = tache.ruche_id ? byId(S.d.ruches, tache.ruche_id)?.nom : "";
-  return `<div class="task ${tache.faite ? "done" : ""}"><button class="check" role="checkbox" aria-checked="${tache.faite}" aria-label="Marquer ${esc(tache.titre)}" data-act="toggletache" data-v="${tache.id}">${tache.faite ? "\u2713" : ""}</button><button class="tmain" data-act="edittache" data-v="${tache.id}"><b>${esc(tache.titre)}</b><span class="small ${enRetard ? "crit" : ""}">${[tache.echeance ? dfr(tache.echeance) : "Sans date", nomRuche, tache.assigne].filter(Boolean).map(esc).join(" \xB7 ")}</span></button></div>`;
+  return `<div class="task ${tache.faite ? "done" : ""}"><button class="check" role="checkbox" aria-checked="${tache.faite}" aria-label="Marquer ${esc(tache.titre)}" data-act="toggletache" data-v="${tache.id}">${tache.faite ? "\u2713" : ""}</button><button class="tmain" data-act="edittache" data-v="${tache.id}"><b>${esc(tache.titre)}</b><span class="small ${enRetard ? "crit" : ""}">${[enRetard ? "En retard depuis le " + dfr(tache.echeance) : tache.echeance ? dfr(tache.echeance) : "Sans date", nomRuche, tache.assigne].filter(Boolean).map(esc).join(" \xB7 ")}</span></button></div>`;
 }
 function viewAgenda() {
   const donnees = S.d,
@@ -2225,11 +2226,13 @@ const ACT = {
     ((S.visite = {
       ruche_id: rucheId,
       date_visite: today(),
-      activite: "Normale",
-      provisions: "Moyennes",
-      reine: "Non cherch\xE9e",
+      // v5.94 (test du 5 déc. 2026, n° 3) : rien de pré-coché. Un choix non touché n'est pas enregistré (NULL en base,
+      // migration 044) ; l'état de la ruche ne change que s'il est choisi.
+      activite: "",
+      provisions: "",
+      reine: "",
       couvain: "Non vu",
-      etat: byId(S.d.ruches, rucheId).etat,
+      etat: "",
       poids_kg: "",
       varroa: "",
       note: "",
@@ -2244,8 +2247,8 @@ const ACT = {
   vset: (valeur, cle) => {
     (readVisitForm(),
       // Force, œufs, cellules royales (v5.49) : un second toucher sur le choix l'efface (pas regardé).
-      (S.visite[cle] = ["force", "oeufs_vus", "cellules_royales"].includes(cle) && S.visite[cle] === valeur ? "" : valeur),
-      cle === "ruche_id" && (S.visite.etat = byId(S.d.ruches, valeur).etat),
+      // v5.94 : de même pour activité, provisions, reine et état (rien n'est pré-coché).
+      (S.visite[cle] = ["force", "oeufs_vus", "cellules_royales", "activite", "provisions", "reine", "etat"].includes(cle) && S.visite[cle] === valeur ? "" : valeur),
       redessiner("visite"));
   },
   vstep: (valeur, cle) => {
@@ -2492,6 +2495,7 @@ function showTip(evt) {
             readVisitForm();
             const visite = S.visite;
             if (!visite.ruche_id) throw new Error("Choisis une ruche");
+            typeof RG != "undefined" && RG.verifier(visite);
             S.busy = !0;
             const intrants = Object.entries(visite.q)
                 .filter(([, quantite]) => quantite > 0)
@@ -2506,6 +2510,7 @@ function showTip(evt) {
                   p: {
                     ...visite,
                     q: void 0,
+                    _trt_autre: void 0,
                     couvain: visite.couvain === "Non vu" ? "" : visite.couvain,
                     intrants: intrants,
                   },
@@ -2576,7 +2581,8 @@ function showTip(evt) {
               ));
           }
         } catch (erreur) {
-          fail(erreur);
+          // v5.94 : une erreur déjà affichée sous son champ (fin de traitement) ne repart pas en bulle.
+          erreur?.dejaAffiche || fail(erreur);
         } finally {
           S.busy = !1;
         }

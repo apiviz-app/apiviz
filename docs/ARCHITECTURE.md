@@ -94,7 +94,7 @@ minifiée ; le code neuf va dans `src/` (modules ES, règles pures testées). La
 | `mouvement.js` | `Mouvement` | Animations du logo, du symbole et d'API |
 | `app.js` | `S`, `sb`, `ACT`… | Cœur : données, `render()`, `shell()`, formulaires, actions |
 | `photos.js` | `PH` | Photos de visite, de colonie et de rucher, réduction, envoi différé |
-| `registre.js` | `RG` | Registre d'élevage, impression, export |
+| `registre.js` | `RG` | Registre d'élevage, impression, export ; section Traitement de la visite (catalogue, fin contrôlée, v5.94) |
 | `rappels.js` | `RP` | Rappels |
 | `visites-groupees.js` | `VR` | Visite de plusieurs ruches d'un coup |
 | `etiquettes.js` | `ET` | Étiquettes de pots |
@@ -153,7 +153,7 @@ navigateur ni base, testées dans `tests/unitaires/`) :
 | `src/domaines/registre/` | Registre et déclaration |
 | `src/domaines/retours/` | Sons, vibrations, jalons de la saison |
 | `src/domaines/ruchers/` | Fiche rucher, déplacements, comparaison, QR de rucher, vue tableau |
-| `src/domaines/sante/` | Varroa (comptages, seuils), signes sanitaires |
+| `src/domaines/sante/` | Varroa (comptages, seuils), signes sanitaires ; `produits-sanitaires.js` : catalogue des médicaments contre le varroa et contrôle de la fin du traitement (v5.94) |
 | `src/domaines/ventes/` | Ventes, caisse, clients, commandes en ligne, remises, fidélité, vitrine |
 | `src/domaines/visites/` | Visite express, brouillon, correction, essaimage, ordre de tournée |
 

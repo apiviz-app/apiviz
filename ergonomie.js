@@ -255,13 +255,15 @@ const ER = (() => {
 
   // ---------- Raccourcis clavier ----------
   document.addEventListener("keydown", (e) => {
-    if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "k") {
+    // v5.94 (test du 5 déc. 2026, n° 23) : le remplissage automatique de Chrome envoie des keydown sans « key ».
+    const touche = String(e.key || "").toLowerCase();
+    if ((e.ctrlKey || e.metaKey) && touche === "k") {
       e.preventDefault();
       if ($sheet.open) return;
       if (surOrdinateur.matches) document.getElementById("erQ")?.focus(); else ACT.go("recherche");
       return;
     }
-    if (e.key.toLowerCase() !== "n" || e.ctrlKey || e.metaKey || e.altKey || $sheet.open || !S.d) return;
+    if (touche !== "n" || e.ctrlKey || e.metaKey || e.altKey || $sheet.open || !S.d) return;
     if (e.target.closest?.("input, textarea, select, [contenteditable]")) return;
     document.querySelector('.side [data-v="saisir"], .nl-entete [data-v="saisir"], .bottom [data-v="saisir"]')?.click();
   });

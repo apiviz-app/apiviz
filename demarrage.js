@@ -225,7 +225,17 @@ const DM = (() => {
     ventes: [{ id: "ex-s", client_id: "ex-c", date_vente: jour(9), paye: false, livre: true }], vente_lignes: [{ id: "ex-sl", vente_id: "ex-s", lot_id: "ex-l", quantite: 3, prix_unitaire: 12 }],
     recoltes: [{ id: "ex-rc", date_recolte: jour(90), kg: 24, ruche_id: "ex-r1" }], reglages: [{ id: 1, data: { nom: "Rucher d’exemple" } }] };
   const REFUS = { message: "Rucher d’exemple : rien n’est enregistré" };
+  // v5.94 (test du 5 déc. 2026, n° 9) : le bouton ne reste jamais sans effet. Un second toucher pendant l'ouverture
+  // est ignoré ; un échec est dit à l'écran et noté au journal des erreurs.
   ACT.dmexemple = async () => {
+    if (demo) return;
+    try { await ouvrirExemple(); } catch (err) {
+      demo = false;
+      toast("Le rucher d’exemple n’a pas pu s’ouvrir. Recharge la page et réessaie.", true);
+      try { journaliser("rucher d’exemple", err); } catch {}
+    }
+  };
+  async function ouvrirExemple() {
     demo = true;
     const fin = (t, w) => new Proxy({}, { get: (_, k) => (k === "then" ? (ok) => ok(w ? { data: null, error: REFUS } : { data: DEMO[t] || [], error: null }) : (...a) => fin(t, w || ["insert", "update", "upsert", "delete"].includes(k))) });
     sb.from = (t) => fin(t, false);
@@ -239,7 +249,7 @@ const DM = (() => {
     document.body.insertAdjacentHTML("beforeend", '<div class="ex-commencer"><button type="button" class="btn honey" data-act="dmsortie">Commencer avec mes ruches</button></div>');
     window.Arrivee?.bulles?.();
     document.addEventListener("submit", (e) => { e.preventDefault(); e.stopImmediatePropagation(); toast(REFUS.message); document.getElementById("sheet")?.close?.(); }, true);
-  };
+  }
   ACT.dmsortie = () => { try { sessionStorage.setItem("dm-creer", "1"); } catch {} location.reload(); };
   ACT.dmquitter = () => location.reload();
 

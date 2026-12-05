@@ -44,11 +44,12 @@ const derniere = { activite: "Forte", provisions: "Bonnes", couvain: "", reine: 
 test("visite express : les valeurs de la dernière visite servent de départ, sauf la reine", () => {
   const v = departExpress(derniere, { etat: "À surveiller" });
   // v5.49 : force reprise (vide si jamais notée) ; œufs et cellules royales jamais repris.
-  assert.deepEqual(v, { activite: "Forte", provisions: "Bonnes", couvain: "Non vu", force: "", oeufs_vus: "", cellules_royales: "", reine: "Non cherchée", poids_kg: 16, etat: "À surveiller" });
-  assert.deepEqual(departExpress(null, null), { activite: "Normale", provisions: "Moyennes", couvain: "Non vu", force: "", oeufs_vus: "", cellules_royales: "", reine: "Non cherchée", poids_kg: "", etat: "Bonne" });
+  assert.deepEqual(v, { activite: "Forte", provisions: "Bonnes", couvain: "Non vu", force: "", oeufs_vus: "", cellules_royales: "", reine: "", poids_kg: 16, etat: "À surveiller" });
+  // v5.94 (test du 5 déc. 2026, n° 3) : sans dernière visite, rien n’est pré-rempli.
+  assert.deepEqual(departExpress(null, null), { activite: "", provisions: "", couvain: "Non vu", force: "", oeufs_vus: "", cellules_royales: "", reine: "", poids_kg: "", etat: "Bonne" });
   const v2 = departExpress({ ...derniere, force: 4, oeufs_vus: true, cellules_royales: "Operculées" });
   assert.deepEqual([v2.force, v2.oeufs_vus, v2.cellules_royales], ["4", "", ""], "force reprise ; œufs et cellules à regarder à chaque visite");
-  assert.equal(departExpress({ ...derniere, activite: "Inconnue" }).activite, "Normale", "valeur inconnue : départ par défaut");
+  assert.equal(departExpress({ ...derniere, activite: "Inconnue" }).activite, "", "valeur inconnue : non renseignée");
 });
 
 test("visite express : repris, vu, changé", () => {
@@ -68,7 +69,7 @@ test("visite express : la charge ne marque observés que les champs touchés", (
   assert.deepEqual(p.observes, ["poids_kg"]);
   assert.equal(p.poids_kg, 15.2);
   assert.equal(p.couvain, "", "couvain non vu : vide, comme la visite complète");
-  assert.equal(p.reine, "Non cherchée");
+  assert.equal(p.reine, "", "reine non touchée : non renseignée (v5.94)");
   assert.equal(p.duree_s, 12);
   assert.equal(chargeExpress({ valeurs: dep, touches: [], note: "Calme" }).observes.join(), "note");
   assert.equal(chargeExpress({ valeurs: { ...dep, poids_kg: "" }, touches: [] }).poids_kg, "");

@@ -228,7 +228,7 @@ const NO = (() => {
   ACT.nochercher = () => ouvrir();
   // Ctrl K (⌘ K) sur ordinateur : la fenêtre, avant le raccourci de la v5.32 (ergonomie.js).
   window.addEventListener("keydown", (e) => {
-    if (!(e.ctrlKey || e.metaKey) || e.key.toLowerCase() !== "k" || !ordinateur.matches) return;
+    if (!(e.ctrlKey || e.metaKey) || String(e.key || "").toLowerCase() !== "k" || !ordinateur.matches) return; // v5.94 : keydown sans « key » (remplissage auto)
     e.preventDefault(); e.stopImmediatePropagation();
     document.getElementById("noRecherche")?.open ? fermer() : ouvrir();
   }, true);

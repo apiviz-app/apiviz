@@ -178,13 +178,14 @@ export function planImport(existantes, visitees, carnet, choix = {}) {
 
 /** Charge de creer_visite pour une visite reprise ; seuls les champs lus sont « observés ». etat : celui de la ruche
  *  aujourd'hui (une visite reprise ne le change pas). */
+// v5.94 : une colonne absente du carnet n'est pas inventée (activité, provisions, reine vides = non renseignées).
 export function chargeVisite(v, { id, ruche_id, etat = "Bonne" }) {
   const observes = ["reine", "couvain", "provisions", "activite"].filter((k) => v[k]);
   if (typeof v.oeufs_vus === "boolean") observes.push("oeufs_vus");
   if (v.poids_kg) observes.push("poids_kg");
   if (v.note) observes.push("note");
-  return { id, ruche_id, date_visite: v.date, activite: v.activite || "Normale", provisions: v.provisions || "Moyennes",
-    reine: v.reine || "Non cherchée", couvain: v.couvain || "", etat, poids_kg: v.poids_kg ?? "", varroa: "", varroa_methode: "",
+  return { id, ruche_id, date_visite: v.date, activite: v.activite || "", provisions: v.provisions || "",
+    reine: v.reine || "", couvain: v.couvain || "", etat, poids_kg: v.poids_kg ?? "", varroa: "", varroa_methode: "",
     varroa_abeilles: "", note: v.note ? `${v.note} (repris du carnet)` : "Repris du carnet", intrants: [], observes,
     force: "", oeufs_vus: typeof v.oeufs_vus === "boolean" ? v.oeufs_vus : null, cellules_royales: "", duree_s: null };
 }

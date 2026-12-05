@@ -5,6 +5,48 @@ le 6 nov. 2026). Avant : v5.16 (`ab93c53`) le matin même, v5.14 (`554f98f`) jus
 Bases `apidoo` et `apidoo-test` : 000 à 013, structure identique (relevé `migrations/releves/structure-2026-11-06-apres-013.json`).
 `apidoo-test` a aussi 014 (IT-04, 6 nov. 2026) ; **014 en attente pour `apidoo`**.
 
+## v5.94 · à publier en recette · correctifs bloquants du test complet du 5 déc. 2026
+**Migration 044** (`044-visite-sans-defaut-fin-traitement.sql`) : à appliquer sur `Apiviz-test` avant ou par la mise en
+ligne en recette, et sur `Apiviz` **avant** cette version en production (sinon une visite sans activité, provisions ou
+reine est refusée par la base). Ne casse pas l'ancienne version à l'écriture.
+Source : compte rendu « apiviz-test-complet-2026-12-05 » (projet APIVIZ), n° 1, 2, 3, 9, plus n° 12, 23, 25, 37.
+
+Pour l'apiculteur :
+1. **Traitement : vraie liste de médicaments** (n° 1). Le choix « Produit » propose les 14 médicaments contre le varroa
+   autorisés en France (liste FranceAgriMer, extrait de la base de l'ANMV du 4 nov. 2025), groupés par substance, et
+   « Autre produit (hors catalogue) » en saisie libre. Plus aucun article du stock (candy, pots vides). Au registre,
+   un produit hors catalogue est marqué « hors catalogue · non vérifié », un ancien article de stock « produit à préciser ».
+2. **Fin du traitement contrôlée** (n° 2). Une fin avant la pose ou à plus de 6 mois est refusée avec un message sous le
+   champ, qui revient à l'écran sous l'en-tête ; rien n'est envoyé. La base refuse aussi (déclencheur). Une ancienne
+   saisie fautive s'affiche « à corriger » au registre et dans le journal, jamais avec la fausse date.
+3. **Visite : plus rien de pré-coché** (n° 3). Activité, provisions, reine et état démarrent vides ; ce qui n'est pas
+   touché n'est pas enregistré (et l'état de la ruche ne change pas). Un second toucher efface un choix. Idem pour la
+   visite express sans visite précédente, la tournée, la première visite de l'arrivée et l'import du carnet.
+4. **Rucher d'exemple** (n° 9) : jamais de bouton sans effet. En cas d'échec, un message le dit et un second essai est
+   possible. (Non reproduit hors du cadre de test : il s'ouvre sur la vraie recette par les deux entrées, et après une
+   déconnexion hors ligne.)
+5. Fiche ruche : la pastille **Force** montre la force de la dernière visite qui l'a notée (n° 12). Page du rucher :
+   une ruche jamais visitée dit « Jamais visitée », plus « En forme » (n° 10, en partie).
+6. « Nourrissement et matériel » de la visite ne propose plus les emballages (n° 25).
+7. Une tâche échue dit **« En retard depuis le … »** dans l'agenda et sur la fiche ruche (n° 37).
+
+Pour l'équipe :
+- `src/domaines/sante/produits-sanitaires.js` (catalogue, statut au registre, `erreurFin`, `finAffichable`), testé par
+  `tests/unitaires/produits-sanitaires.test.mjs` ; exposé par `Regles.produitsSanitaires`.
+- Erreur récurrente de l'accueil (n° 23, `ergonomie.js:264`) : le remplissage automatique de Chrome envoie des `keydown`
+  sans `key` ; gardé aussi dans `navigation-ordi.js`.
+- « Vérifier » rouge sur main depuis le 2 déc. : `etapes_ra` comparait le libellé « Ruchers » avec son compteur
+  « 1 à voir », qui dépend du jour. Seule la première ligne du libellé est comparée.
+- Nouveau scénario `etapes_bq` ; `etapes_dx` couvre la déconnexion hors ligne et l'échec d'ouverture ; `etapes_rg` et
+  `etapes_vr` choisissent « Autre produit » et une fin relative à aujourd'hui ; tests SQL `test_044.mjs`.
+
+À vérifier :
+- [ ] Nouvelle visite : aucun bouton allumé ; enregistrer une note seule → journal sans activité/provisions/reine.
+- [ ] Traitement : liste des médicaments, pas de candy ; fin avant la pose → message sous le champ, rien d'enregistré.
+- [ ] Registre : l'ancienne ligne « Candy » est « produit à préciser » et sa fin « à corriger ».
+- [ ] Déconnecté : « Voir un rucher d'exemple » ouvre la démo (téléphone et ordinateur).
+- [ ] Agenda : « En retard depuis le … » sur la tâche échue.
+
 ## v5.93 · à publier en recette · la base fait foi pour les offres ; landing simplifiée
 Pas de migration. Décision de Pierre-Louis du 1er déc. 2026 : « dès qu'on lit une information, c'est la base de données
 qui fait foi ».

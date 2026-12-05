@@ -5,6 +5,7 @@
     _ici = _pl.Path(__file__).parent
     exec((_ici / "donnees_v2.txt").read_text(encoding="utf-8").replace("\n    ", "\n").lstrip())
     DATA["ruche_evenements"] = []
+    DATA["articles"].append({"id": str(uuid.uuid4()), "nom": "Cadres filés", "type": "Consommable", "unite": "unité", "stock": 40, "seuil": 0, "famille": "cire"})
     ctx.route("https://api.open-meteo.com/**", lambda rt: rt.abort())
     ctx.route("https://data.geopf.fr/wmts**", lambda rt: rt.abort())
     cap = os.environ.get("CAPTURES")
@@ -42,6 +43,8 @@
     l = page.locator(f".stepper:has([data-k='{A1}'])")
     verif("0,5 kg restant" in l.locator(".small").inner_text() and "restants" not in l.locator(".small").inner_text(), "visite : stock restant au singulier : " + l.locator(".small").inner_text())
     verif(l.locator(".ctl span.sv-rebond").count() == 1, "visite : le compteur rebondit")
-    verif(page.locator(".stepper", has_text="Pots 500 g vides").locator(".small").inner_text() == "40 en stock", "unité sans « unité » : " + page.locator(".stepper", has_text="Pots 500 g vides").locator(".small").inner_text())
+    # v5.94 (n° 25) : les emballages ne sont plus proposés dans la visite ; l'unité se lit sur un article de cire.
+    verif(page.locator(".stepper", has_text="Pots 500 g vides").count() == 0, "visite : pas d'emballages (pots vides)")
+    verif(page.locator(".stepper", has_text="Cadres filés").locator(".small").inner_text() == "40 en stock", "unité sans « unité » : " + page.locator(".stepper", has_text="Cadres filés").locator(".small").inner_text())
     verif(page.locator(".u-barre .btn.main").count() == 1, "visite : barre d'enregistrement inchangée")
     if cap: l.scroll_into_view_if_needed(); page.wait_for_timeout(300); page.screenshot(path=f"{cap}/visite.png")

@@ -29,6 +29,10 @@ envoyée, rattachement Visite / Colonie / Rucher, photos des fiches colonie et r
 reconnaissance). Avec `CAPTURES=<dossier>` : captures à 375 et 1 280 px. Recette sur vrais téléphones :
 `docs/ROADMAP/ITERATIONS/RECETTE_IT-11.md`.
 
+Scénario v5.94 : `etapes_bq` (correctifs bloquants du test du 5 déc. 2026 : visite sans choix pré-coché, pas
+d'emballages dans la visite, catalogue des médicaments et « Autre produit », fin de traitement refusée sous le champ,
+statuts au registre, tâche « En retard depuis le … »). Avec `CAPTURES=<dossier>` : captures à 390 px.
+
 Scénario v5.83 : `etapes_tr` (d'un pot à ses ruches : origine et traitement pendant la miellée, QR, clients à
 prévenir et message, lien `?lot=`, QR sur les étiquettes de pots).
 

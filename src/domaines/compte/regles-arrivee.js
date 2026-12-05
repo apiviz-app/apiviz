@@ -128,10 +128,10 @@ const OBSERVES = { reine: ["reine", "oeufs_vus"], couvain: ["couvain", "force"],
 
 /**
  * Charge de creer_visite à partir des réponses : [{ k, i }] (i = index du choix, null = passé). Les champs non touchés
- * gardent les valeurs de départ d'une visite (reine « Non cherchée », etc.) et ne sont pas notés comme observés.
+ * restent vides (non renseignés, v5.94) et ne sont pas notés comme observés.
  */
 export function chargeVisite({ id, ruche_id, date_visite, reponses, debut, maintenant = Date.now() }) {
-  const p = { id, ruche_id, date_visite, activite: "Normale", provisions: "Moyennes", reine: "Non cherchée", couvain: "", etat: "Bonne",
+  const p = { id, ruche_id, date_visite, activite: "", provisions: "", reine: "", couvain: "", etat: "", // v5.94 : rien d'inventé
     poids_kg: "", varroa: "", varroa_methode: "", varroa_abeilles: "", note: "", intrants: [], observes: [], force: "", oeufs_vus: null,
     cellules_royales: "", duree_s: debut ? Math.max(0, Math.round((maintenant - debut) / 1000)) : null };
   for (const { k, i } of reponses || []) {

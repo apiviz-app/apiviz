@@ -68,14 +68,15 @@ test("première visite : la charge suit les réponses, les questions passées ne
   assert.equal(p.oeufs_vus, true);
   assert.equal(p.couvain, "Abondant");
   assert.equal(p.force, 5);
-  assert.equal(p.provisions, "Moyennes");
+  assert.equal(p.provisions, "", "question passée : non renseignée (v5.94)");
   assert.equal(p.activite, "Faible");
   assert.equal(p.etat, "À surveiller");
   assert.equal(p.duree_s, 100);
   assert.deepEqual(p.observes, ["reine", "oeufs_vus", "couvain", "force", "activite"]);
   const vide = R.chargeVisite({ id: "v2", ruche_id: "r1", date_visite: "2026-11-24", reponses: [] });
   assert.deepEqual(vide.observes, []);
-  assert.equal(vide.reine, "Non cherchée");
+  assert.equal(vide.reine, "", "rien d’inventé (v5.94)");
+  assert.equal(vide.etat, "", "état de la ruche inchangé");
   assert.equal(vide.duree_s, null);
 });
 
