@@ -371,7 +371,7 @@ const V3 = (() => {
   const tourneeDe = (e) => { const T = S.tournee; return T && e && !e.multi && T.ids[T.i] === e.ruche_id ? T : null; };
   function enteteTournee(T, e) {
     const der = lastVisit(e.ruche_id);
-    const rap = der ? [`Dernière visite ${U.dateCourte(der.date_visite)}`, der.reine !== "Non cherchée" ? "reine " + der.reine.toLowerCase() : "", "provisions " + der.provisions.toLowerCase(),
+    const rap = der ? [`Dernière visite ${U.dateCourte(der.date_visite)}`, der.reine && der.reine !== "Non cherchée" ? "reine " + der.reine.toLowerCase() : "", der.provisions ? "provisions " + der.provisions.toLowerCase() : "",
       der.varroa != null ? (U.tauxVarroa(der) !== null ? `varroa ${n(U.tauxVarroa(der), 1)} %` : "varroa " + der.varroa) : ""].filter(Boolean).join(" · ") : "Première visite de cette ruche";
     return `<section class="card v3-tournee"><div class="track"><i style="width:${Math.round(T.i / T.ids.length * 100)}%"></i></div>
       <div class="v3-points">${T.ids.map((id, i) => `<span class="${i < T.i ? "fait" : i === T.i ? "ici" : ""}">${esc(rucheDe(id)?.nom.match(/(\d+)\s*$/)?.[1] || i + 1)}</span>`).join("")}</div>

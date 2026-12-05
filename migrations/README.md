@@ -5,7 +5,7 @@
 Point d'entrée unique : `000-structure-au-3-nov-2026.sql`, puis les migrations **dans cet ordre** :
 
 ```
-000 → 004 → 005 → 006 → 007 → 009 → 008 → 010 → 011 → 012 → 013 → 014 → 015 → 016 → 017 → 018 → 019 → 020 → 021 → 022 → 023 → 024 → 025 → 026 → 027 → 028 → 029 → 030 → 031 → 032 → 033 → 034 → 035 → 036 → 037 → 038 → 039 → 040 → 041 → 042 → 043
+000 → 004 → 005 → 006 → 007 → 009 → 008 → 010 → 011 → 012 → 013 → 014 → 015 → 016 → 017 → 018 → 019 → 020 → 021 → 022 → 023 → 024 → 025 → 026 → 027 → 028 → 029 → 030 → 031 → 032 → 033 → 034 → 035 → 036 → 037 → 038 → 039 → 040 → 041 → 042 → 043 → 044
 ```
 
 L'ordre qui fait foi est la constante `ORDRE` de `tests/sql/socle.mjs`. Une nouvelle migration s'ajoute aussi à
@@ -81,6 +81,7 @@ structure obtenue au relevé (tables, colonnes, vue, fonctions, politiques, espa
 | 041-supprimer-mes-donnees.sql | v5.88 : `comptes_a_supprimer` (demande, effacement à 30 jours, choix par exploitation partagée) ; `demander_suppression`, `annuler_suppression`, `ma_suppression`, `suppressions_annoncees` ; `compte_a_supprimer` complétée ; `effacer_compte` (interne) appelée par `supprimer_mon_compte` (022) ; pour la fonction « supprimer-comptes » : `suppressions_dues`, `fichiers_exploitations`, `effacer_compte_du`. Additive, ne casse pas l'ancienne version | à appliquer par la mise en ligne en recette (ou par Claude avec l'accord de Pierre-Louis) | après la recette, avec l'accord de Pierre-Louis |
 | 042-comptes-inactifs.sql | v5.90 : `comptes_a_supprimer.motif` (« demande » ou « inactivite ») ; `derniere_activite` et `signaler_activite()` (jour d'ouverture, annule un préavis) ; `ma_suppression` avec le motif ; pour « supprimer-comptes » : `inactifs_a_prevenir`, `prevenir_inactif`, `retirer_preavis`, `revenu_depuis`, `suppressions_dues` (écarte les personnes revenues), `entretien_comptes` ; `courriels_envoyes` et `courriel_a_envoyer`. Additive, ne casse pas l'ancienne version | — | — |
 | 043-paiements.sql | v5.91 : paiement par carte (Stripe). `abonnements.periode` ; `paiements_clients` (client Stripe de l'exploitation) ; `paiements_evenements` (notifications traitées) ; `appliquer_abonnement_externe(jsonb)` et `crediter_gouttes_payees(...)` pour les fonctions serveur seulement ; `resilier_abonnement` refuse les abonnements web, Apple et Google. Additive, ne casse pas l'ancienne version | — | — |
+| 044-visite-sans-defaut-fin-traitement.sql | v5.94 : correctifs bloquants du test du 5 déc. 2026. `visites.activite`, `provisions`, `reine` facultatives (NULL = non renseigné) ; `creer_visite` change une valeur vide en NULL ; déclencheur `visites_retrait_apres_pose` (`controler_fin_traitement`) : fin de traitement entre la pose et 6 mois après, anciennes lignes fautives encore modifiables. Ne casse pas l'ancienne version à l'écriture | — | — |
 
 En attente pour la production : **020** (après la recette, avec l'accord de Pierre-Louis). Le 12 nov. 2026, avec l'accord de Pierre-Louis, 017, 018 et 019 ont été appliquées sur `apidoo` une par une, l'empreinte de structure vérifiée identique au rejeu des fichiers après chacune ; données inchangées (6 ruches, 3 articles, stock 257, 3 dépenses).
 `select * from public.incoherences_exploitation();` **après** la migration (ou la requête équivalente avant) : une ligne

@@ -7,7 +7,7 @@
     page.click("[data-act=vrrucher][data-v='Verger']")
     verif("2 choisies" in page.locator(".field .t").first.inner_text(), "« Tout Verger » choisit 2 ruches")
     page.locator("details[data-sec=intrants]").evaluate("d => d.open = true"); page.click("[data-act=vstep][data-v='0.5']")
-    page.locator("details[data-sec=traitement]").evaluate("d => d.open = true"); page.locator("details[data-sec=photos]").evaluate("d => d.open = true"); page.fill("#v_trt", "Produit test"); page.fill("#v_retrait", "2026-12-14"); page.fill("#v_note", "Groupe")
+    page.locator("details[data-sec=traitement]").evaluate("d => d.open = true"); page.locator("details[data-sec=photos]").evaluate("d => d.open = true"); page.select_option("#v_trt_choix", "__autre"); page.fill("#v_trt", "Produit test"); page.fill("#v_retrait", (__import__("datetime").date.today() + __import__("datetime").timedelta(days=9)).isoformat()); page.fill("#v_note", "Groupe")
     page.click("form[data-form=visite] .btn.main")
     page.wait_for_selector(".toast >> text=2 visites enregistrées", timeout=10000)
     vis = [b["p"] for n, b in recu["rpc"] if n == "creer_visite"]

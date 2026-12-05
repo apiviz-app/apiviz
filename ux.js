@@ -184,9 +184,10 @@ const UX = (() => {
     const c = (k, txt, ton) => (rep.has(k) ? chip(txt + " · reprise", "u-repris") : chip(txt, ton));
     const chips = [
       v.cellules_royales ? chip("Cellules royales " + v.cellules_royales.toLowerCase(), TON_CELLULES[v.cellules_royales]) : "",
-      c("activite", "Activité " + v.activite.toLowerCase(), TON.activite[v.activite]),
-      c("provisions", "Provisions " + v.provisions.toLowerCase(), TON.provisions[v.provisions]),
-      v.reine !== "Non cherchée" ? chip("Reine " + v.reine.toLowerCase(), TON.reine[v.reine]) : "",
+      // v5.94 : activité, provisions, reine peuvent être non renseignées (migration 044) : rien n'est affiché.
+      v.activite ? c("activite", "Activité " + v.activite.toLowerCase(), TON.activite[v.activite]) : "",
+      v.provisions ? c("provisions", "Provisions " + v.provisions.toLowerCase(), TON.provisions[v.provisions]) : "",
+      v.reine && v.reine !== "Non cherchée" ? chip("Reine " + v.reine.toLowerCase(), TON.reine[v.reine]) : "",
       v.couvain ? c("couvain", "Couvain " + v.couvain.toLowerCase(), TON.couvain[v.couvain]) : "",
       v.force != null ? c("force", `Force ${v.force}/5`, v.force >= 4 ? "good" : v.force <= 2 ? "watch" : "") : "",
       v.oeufs_vus === true ? chip("Œufs vus", "good") : v.oeufs_vus === false ? chip("Pas d’œufs vus", "watch") : "",
@@ -292,7 +293,8 @@ const UX = (() => {
       <summary><span class="u-sec-t">${titre}</span><span class="u-sec-r ${actif ? "on" : ""}">${esc(resume)}</span><span class="u-chev" aria-hidden="true">›</span></summary>
       <div class="u-sec-c">${contenu}</div></details>`;
 
-    const conso = consommables();
+    // v5.94 (test du 5 déc. 2026, n° 25) : pas d’emballages (pots, capsules, étiquettes) dans la visite.
+    const conso = consommables().filter((a) => Regles.stock.famille(a) !== "emballage");
     const steppers = conso.map((a) => {
       const pas = ["kg", "L"].includes(a.unite) ? 0.5 : 1;
       return `<div class="stepper"><div><b>${esc(a.nom)}</b><div class="small">${n(a.stock)} ${esc(a.unite)} en stock</div></div><div class="ctl"><button type="button" aria-label="Diminuer ${esc(a.nom)}" data-act="vstep" data-k="${a.id}" data-v="${-pas}">−</button><span>${n(e.q[a.id] || 0)}</span><button type="button" aria-label="Augmenter ${esc(a.nom)}" data-act="vstep" data-k="${a.id}" data-v="${pas}">+</button></div></div>`;

@@ -259,9 +259,9 @@ const AL = (() => {
       const v = d.visites.find((x) => x.ruche_id === r.id), p = d.visites.find((x) => x.ruche_id === r.id && x.poids_kg);
       const tx = U.tauxVarroa(Regles.sante.dernierComptage(d, r.id));
       return `<button type="button" class="al-ligne" data-act="ruche" data-v="${r.id}"><span class="n4-hex bg-${etatClass(r.etat)}" aria-hidden="true"></span><b>${esc(r.nom)}</b>
-        <span class="small ${r.etat === "Bonne" ? "" : etatClass(r.etat)}">${esc(r.etat === "Bonne" ? "En forme" : r.etat)}</span>
+        <span class="small ${r.etat === "Bonne" ? "" : etatClass(r.etat)}">${esc(!v && r.etat === "Bonne" ? "Jamais visitée" : r.etat === "Bonne" ? "En forme" : r.etat)}</span>
         <span class="al-kg">${p ? esc(n(p.poids_kg)) + " kg" : "–"}</span><span class="al-opt">${tx !== null ? "Varroa " + esc(n(tx, 1)) + " %" : "–"}</span>
-        <span class="al-opt">${v ? esc(v.provisions) : "–"}</span><span class="al-opt">${v ? esc(U.quand(v.date_visite)) : "Jamais visitée"}</span></button>`;
+        <span class="al-opt">${v?.provisions ? esc(v.provisions) : "–"}</span><span class="al-opt">${v ? esc(U.quand(v.date_visite)) : "Jamais visitée"}</span></button>`;
     }).join("");
     const action = fiche?.archive_le ? "" : rs.length > 1 ? `<button class="btn main" data-act="v3tournee" data-v="${esc(k)}">Faire la tournée</button>`
       : rs.length ? `<button class="btn main" data-act="newvisite" data-v="${rs[0].id}">Visiter</button>`

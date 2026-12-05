@@ -28,7 +28,8 @@ const TN = (() => {
   const noterModele = (m) => { try { localStorage.setItem("apidoo-tournee-modele", m); } catch {} };
   const modele = () => MODELES[S.tn?.modele] || MODELES.standard;
   const dans = (k) => modele().champs.includes(k);
-  const DEFAUT = { activite: "Normale", provisions: "Moyennes", reine: "Non cherchée", couvain: "Non vu" };
+  // v5.94 (test du 5 déc. 2026, n° 3) : un champ non rempli n'est pas enregistré comme observé.
+  const DEFAUT = { activite: "", provisions: "", reine: "", couvain: "Non vu" };
   const MODES = [
     ["libre", "Je parle librement", "Une seule dictée, API range par ruche", "Commencer à dicter"],
     ["guide", "API me pose les questions", "Tu réponds à la voix ou d’un doigt", "Commencer les questions"],
@@ -229,11 +230,11 @@ const TN = (() => {
     const f = fiche(id), d = lastVisit(id);
     const deuxFois = d?.reine === "Non vue";
     return [
-      { k: "activite", q: "Comment est l’activité à l’entrée ?", aide: d ? `La dernière fois : ${d.activite.toLowerCase()}.` : "Première visite de cette ruche.", rep: CHOIX.activite },
+      { k: "activite", q: "Comment est l’activité à l’entrée ?", aide: d?.activite ? `La dernière fois : ${d.activite.toLowerCase()}.` : d ? "Pas notée la dernière fois." : "Première visite de cette ruche.", rep: CHOIX.activite },
       { k: "reine", q: "Tu vois la reine ?", aide: deuxFois ? "La dernière fois, elle n’a pas été vue." : d?.reine === "Vue" ? "Elle a été vue à la dernière visite." : "Prends le temps de regarder les cadres centraux.", rep: CHOIX.reine },
       f.reine === "Non vue" && { k: "oeufs", q: "Vois-tu des œufs frais ?", aide: `${deuxFois ? "Reine non vue à 2 visites de suite. " : ""}Les œufs indiquent si elle a pondu récemment.`, rep: ["Oui, des œufs", "Non, aucun"] },
       { k: "couvain", q: "Comment est le couvain ?", aide: d?.couvain ? `La dernière fois : ${d.couvain.toLowerCase()}.` : "Passe si tu n’as pas ouvert le corps.", rep: CHOIX.couvain },
-      { k: "provisions", q: "Et les provisions ?", aide: d ? `La dernière fois : ${d.provisions.toLowerCase()}.` : "Regarde les cadres de rive.", rep: CHOIX.provisions },
+      { k: "provisions", q: "Et les provisions ?", aide: d?.provisions ? `La dernière fois : ${d.provisions.toLowerCase()}.` : "Regarde les cadres de rive.", rep: CHOIX.provisions },
       { k: "cellules_royales", q: "Des cellules royales ?", aide: "Operculées : l’essaimage peut être proche.", rep: CHOIX.cellules_royales },
       { k: "poids_kg", q: "Quel poids indique la pesée ?", aide: dernierPoids(id) ? `Dernière pesée : ${n(dernierPoids(id))} kg.` : "Passe si tu ne pèses pas.", poids: true },
     ].filter(Boolean).filter((x) => x.k === "oeufs" ? dans("oeufs_vus") : dans(x.k)).sort((a, b) => (modele() === MODELES.hiver ? (a.k === "poids_kg" ? -1 : b.k === "poids_kg" ? 1 : 0) : 0));
@@ -317,7 +318,7 @@ const TN = (() => {
         if (f.etat !== "notee") continue;
         // Modèle Hiver (v5.49) : ce qui n'est pas demandé est repris de la dernière visite et marqué non observé
         // (observes) ; reine « non cherchée ». Standard : visite complète, comme avant (observes vide).
-        const d = lastVisit(id), pris = (k) => (hiver && !dans(k) ? (k === "reine" ? "Non cherchée" : d?.[k] || DEFAUT[k] || "") : val(f, k));
+        const d = lastVisit(id), pris = (k) => (hiver && !dans(k) ? "" : val(f, k));
         const couvain = pris("couvain");
         const observes = hiver ? [...modele().champs.filter((k) => f.touche?.[k]), ...(String(f.note || "").trim() ? ["note"] : [])] : undefined;
         const duree = f.duree_ms > 0 ? Math.max(1, Math.round(f.duree_ms / 1000)) : 0; // libre : inconnue
@@ -470,7 +471,7 @@ const TN = (() => {
       return {
         titre: esc(nomDe(id)), onglets: true, suivi: suivi(`Ruche ${T().i + 1} sur ${T().ids.length}`),
         droite: chronoTn(id),
-        corps: `<p class="tn-rappel">${modele() === MODELES.hiver ? `Modèle Hiver : poids et activité seulement.` : d ? `Dernière visite ${esc(U.dateCourte(d.date_visite))} : reine ${esc(d.reine.toLowerCase())}${dernierPoids(id) ? `, ${n(dernierPoids(id))} kg` : ""}. Change ce qui diffère.` : "Première visite de cette ruche."}</p>
+        corps: `<p class="tn-rappel">${modele() === MODELES.hiver ? `Modèle Hiver : poids et activité seulement.` : d ? `Dernière visite ${esc(U.dateCourte(d.date_visite))} : reine ${esc((d.reine || "pas notée").toLowerCase())}${dernierPoids(id) ? `, ${n(dernierPoids(id))} kg` : ""}. Change ce qui diffère.` : "Première visite de cette ruche."}</p>
         ${modele().champs.filter((k) => !FACULTATIFS.includes(k)).map((k) => (k === "poids_kg" ? `<div class="tn-lab">Poids${comme(k, f, id)}</div>${pas(f)}${ecartPoids(f, id)}` : rang(k, f, id))).join("")}
         ${modele().champs.some((k) => FACULTATIFS.includes(k)) ? (() => { // repliés : le manuel tient sur un écran de téléphone
           const fac = modele().champs.filter((k) => FACULTATIFS.includes(k)), r = lus({ ...f, activite: "", reine: "", couvain: "", provisions: "", poids_kg: null, seg: "" }).join(" · ");

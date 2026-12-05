@@ -1,19 +1,21 @@
     page.goto(url); page.wait_for_selector("text=/Bonjour|Bonsoir/", timeout=15000)
-    # Visite avec traitement
+    # Visite avec traitement (v5.94 : produit hors catalogue ; fin relative à aujourd'hui, jamais avant la pose)
+    import datetime as _dt
+    FIN = (_dt.date.today() + _dt.timedelta(days=9)).isoformat(); FIN_FR = FIN[8:10] + "/" + FIN[5:7] + "/" + FIN[:4]
     page.click(".head .btn.honey"); page.wait_for_selector("#v_trt", state="attached"); page.locator("details[data-sec=traitement]").evaluate("d => d.open = true")
-    page.fill("#v_trt", "Produit test"); page.fill("#v_lot", "LOT42"); page.fill("#v_dose", "2 lanières")
-    page.fill("#v_retrait", "2026-12-14"); page.check("#v_ordo")
+    page.select_option("#v_trt_choix", "__autre"); page.fill("#v_trt", "Produit test"); page.fill("#v_lot", "LOT42"); page.fill("#v_dose", "2 lanières")
+    page.fill("#v_retrait", FIN); page.check("#v_ordo")
     page.click("form[data-form=visite] .btn.main")
     page.wait_for_selector(".toast >> text=Visite enregistrée", timeout=10000)
     vis = [b["p"] for n, b in recu["rpc"] if n == "creer_visite"]
-    verif(vis and vis[0]["traitement"] == "Produit test" and vis[0]["lot_produit"] == "LOT42" and vis[0]["traitement_dose"] == "2 lanières" and vis[0]["retrait_prevu"] == "2026-12-14" and vis[0]["ordonnance"] is True, "traitement transmis avec la visite")
+    verif(vis and vis[0]["traitement"] == "Produit test" and vis[0]["lot_produit"] == "LOT42" and vis[0]["traitement_dose"] == "2 lanières" and vis[0]["retrait_prevu"] == FIN and vis[0]["ordonnance"] is True, "traitement transmis avec la visite")
     taches = [x for x in recu["upsert"] if x[0] == "taches"]
-    verif(len(taches) == 1 and taches[0][2][0]["echeance"] == "2026-12-14" and "Produit test" in taches[0][2][0]["titre"], "tâche de fin de traitement créée")
+    verif(len(taches) == 1 and taches[0][2][0]["echeance"] == FIN and "Produit test" in taches[0][2][0]["titre"], "tâche de fin de traitement créée")
     verif(page.locator(".u-chip >> text=Traitement · Produit test").count() == 1 and page.locator(".u-visite >> text=lot LOT42").count() == 1, "traitement visible dans le journal")
     # Registre
     page.evaluate("ACT.go('registre')"); page.wait_for_selector("h1 >> text=Registre")
     t = page.locator(".card.tbl").inner_text()
-    verif("Produit test" in t and "LOT42" in t and "Ruche 1" in t and "14/12/2026" in t and "Oui" in t, "ligne complète dans le registre")
+    verif("Produit test" in t and "LOT42" in t and "Ruche 1" in t and FIN_FR in t and "hors catalogue" in t and "Oui" in t, "ligne complète dans le registre")
     verif(page.locator(".notice >> text=en cours").count() == 1, "traitement en cours signalé")
     verif(page.locator("text=à renseigner dans Réglages").count() == 1, "rappel NAPI manquant")
     with page.expect_download() as dl:

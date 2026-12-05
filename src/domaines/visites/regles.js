@@ -5,11 +5,12 @@
 //   - à mettre l'écran à jour après un enregistrement réussi, sans relire toutes les tables.
 
 /** Ajoute la visite p (charge envoyée à creer_visite, avec son id) aux données d ; extra complète la ligne. */
+// v5.94 : activité, provisions, reine non renseignées = null, comme en base (migration 044).
 export function appliquerVisite(d, p, extra = {}) {
   if (d.visites.some((v) => v.id === p.id)) return d;
   d.visites.push({
-    id: p.id, ruche_id: p.ruche_id, date_visite: p.date_visite, activite: p.activite, provisions: p.provisions,
-    reine: p.reine, couvain: p.couvain, poids_kg: p.poids_kg === "" || p.poids_kg == null ? null : Number(p.poids_kg),
+    id: p.id, ruche_id: p.ruche_id, date_visite: p.date_visite, activite: p.activite || null, provisions: p.provisions || null,
+    reine: p.reine || null, couvain: p.couvain, poids_kg: p.poids_kg === "" || p.poids_kg == null ? null : Number(p.poids_kg),
     varroa: p.varroa === "" || p.varroa == null ? null : Number(p.varroa), note: p.note,
     traitement: p.traitement || "", lot_produit: p.lot_produit || "", traitement_dose: p.traitement_dose || "",
     retrait_prevu: p.retrait_prevu || null, ordonnance: !!p.ordonnance,
@@ -47,8 +48,9 @@ export const CHAMPS_EXPRESS = [
   { k: "poids_kg", nom: "Poids", repris: true },
   { k: "etat", nom: "État", choix: ["Bonne", "À surveiller", "Critique"], repris: true },
 ];
-const DEPART = { activite: "Normale", provisions: "Moyennes", couvain: "Non vu", force: "", oeufs_vus: "", cellules_royales: "",
-  reine: "Non cherchée", poids_kg: "", etat: "Bonne" };
+// v5.94 (test du 5 déc. 2026, n° 3) : sans dernière visite, rien n'est pré-rempli (NULL en base, migration 044).
+const DEPART = { activite: "", provisions: "", couvain: "Non vu", force: "", oeufs_vus: "", cellules_royales: "",
+  reine: "", poids_kg: "", etat: "Bonne" };
 
 /** Valeurs de départ d'une visite express : celles de la dernière visite (et l'état actuel de la ruche). */
 export function departExpress(derniere, ruche) {

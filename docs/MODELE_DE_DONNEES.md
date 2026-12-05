@@ -57,7 +57,7 @@ Le modèle visé à terme et ses raisons : [ROADMAP/04_MODELE_DONNEES_CIBLE.md](
 
 | Table | Rôle | Migration |
 |---|---|---|
-| `visites` | Une visite d'une colonie (observations, force, couvain, provisions, varroa, durée) | 000 |
+| `visites` | Une visite d'une colonie (observations, force, couvain, provisions, varroa, durée). Activité, provisions, reine facultatives (NULL = non renseigné) ; fin de traitement contrôlée par le déclencheur `visites_retrait_apres_pose` (`controler_fin_traitement`) | 000 (044) |
 | `visite_intrants` | Produits utilisés pendant une visite (nourrissement, traitement), liés au stock | 000 |
 | `visite_photos` | Photos rattachées à une visite, une colonie ou un rucher (fichiers dans le stockage `photos-visites`) | 004 (035 pour colonie et rucher) |
 | `operations`, `operation_colonies` | Opérations sur plusieurs colonies (comptage varroa…) et résultat par colonie | 036 |

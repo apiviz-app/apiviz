@@ -1,0 +1,73 @@
+    # v5.94 — Correctifs bloquants du test complet du 5 déc. 2026 : n° 1 (catalogue des médicaments), n° 2 (fin du
+    # traitement), n° 3 (rien de pré-coché), n° 25 (pas d'emballages dans la visite), n° 37 (tâche en retard).
+    import datetime as _dt, os
+    cap = os.environ.get("CAPTURES")
+    auj = _dt.date.today(); J = lambda n: (auj + _dt.timedelta(days=n)).isoformat()
+    DATA["articles"].append({"id": str(uuid.uuid4()), "nom": "Pot 250 g vide", "type": "Consommable", "unite": "unité", "stock": 50, "seuil": 0, "famille": "emballage"})
+    # Ancienne saisie (avant v5.94) : un article du stock noté comme traitement, fin avant la pose.
+    DATA["visites"].append({"id": str(uuid.uuid4()), "ruche_id": R1, "date_visite": J(-1), "activite": "Normale", "provisions": "Moyennes",
+                            "reine": "Vue", "couvain": "", "poids_kg": None, "varroa": None, "note": "", "auteur": "test@apidoo.fr",
+                            "traitement": "Candy", "lot_produit": "", "traitement_dose": "", "retrait_prevu": J(-20), "ordonnance": False})
+    DATA["taches"].append({"id": str(uuid.uuid4()), "titre": "Fin du traitement Apivar (Ruche 1)", "echeance": J(-3), "ruche_id": R1, "faite": False, "assigne": ""})
+    page.goto(url); page.wait_for_selector("text=/Bonjour|Bonsoir/", timeout=15000)
+    page.evaluate("ACT.newvisite()"); page.wait_for_selector("form[data-form=visite] .u-essentiel")
+
+    # n° 3 : aucun choix pré-coché.
+    verif(page.locator(".u-essentiel button.on").count() == 0, "visite : activité, provisions, reine et état sans choix au départ")
+    page.click(".u-essentiel [data-k=activite][data-v=Forte]")
+    verif(page.locator(".u-essentiel [data-k=activite][data-v=Forte].on").count() == 1, "activité choisie d'un toucher")
+    page.click(".u-essentiel [data-k=activite][data-v=Forte]")
+    verif(page.locator(".u-essentiel button.on").count() == 0, "second toucher : le choix s'efface")
+    if cap: page.screenshot(path=cap + "/bq-visite-390.png")
+
+    # n° 25 : pas d'emballages dans « Nourrissement et matériel ».
+    page.locator("details[data-sec=intrants]").evaluate("d => d.open = true")
+    t = page.locator("details[data-sec=intrants]").inner_text()
+    verif("Candy" in t and "Pot 250 g vide" not in t, "Nourrissement et matériel : candy oui, pots vides non")
+
+    # n° 1 : catalogue des médicaments, jamais le stock.
+    page.locator("details[data-sec=traitement]").evaluate("d => d.open = true")
+    opts = page.locator("#v_trt_choix option").all_inner_texts()
+    verif(any(o.startswith("Apivar") for o in opts) and any(o.startswith("VarroMed") for o in opts) and not any("Candy" in o or "Pot " in o for o in opts),
+          "Produit : médicaments du catalogue, aucun article du stock (%d choix)" % len(opts))
+    verif(page.locator("#v_trt").is_hidden(), "saisie libre cachée tant que « Autre produit » n'est pas choisi")
+    page.select_option("#v_trt_choix", "__autre")
+    verif(page.locator("#v_trt").is_visible(), "« Autre produit (hors catalogue) » : saisie libre")
+    page.select_option("#v_trt_choix", "Apivar")
+    verif(page.locator("#v_trt").is_hidden(), "retour au catalogue : saisie libre cachée")
+
+    # n° 2 : fin avant la pose, puis à plus de 6 mois : refusées sous le champ, rien n'est envoyé.
+    page.fill("#v_retrait", J(-30)); page.click("form[data-form=visite] .btn.main")
+    page.wait_for_selector("#v_retrait_err:not([hidden])", timeout=5000)
+    msg = page.locator("#v_retrait_err").inner_text()
+    box = page.locator("#v_retrait").bounding_box()
+    verif("après la pose" in msg, "fin avant la pose : message sous le champ (" + msg + ")")
+    verif(box is not None and 40 < box["y"] < 800, "champ amené à l'écran, sous l'en-tête (y = %s)" % (box and round(box["y"])))
+    verif(page.locator(".toast.err").count() == 0, "pas de bulle en double")
+    verif(not [1 for n, _ in recu["rpc"] if n == "creer_visite"], "rien n'est envoyé")
+    if cap: page.screenshot(path=cap + "/bq-fin-traitement-390.png")
+    page.fill("#v_retrait", J(400)); page.click("form[data-form=visite] .btn.main"); page.wait_for_timeout(300)
+    verif("6 mois" in page.locator("#v_retrait_err").inner_text(), "fin à plus de 6 mois : refusée")
+    page.fill("#v_retrait", J(70))
+    verif(page.locator("#v_retrait_err").is_hidden(), "message effacé dès que la date change")
+    page.click("form[data-form=visite] .btn.main"); page.wait_for_selector(".toast >> text=Visite enregistrée", timeout=10000)
+    vis = [b["p"] for n, b in recu["rpc"] if n == "creer_visite"]
+    p = vis[0] if vis else {}
+    verif(p.get("traitement") == "Apivar" and p.get("retrait_prevu") == J(70) and "_trt_autre" not in p, "visite envoyée : Apivar, fin dans 10 semaines")
+    verif(not p.get("activite") and not p.get("provisions") and not p.get("reine") and not p.get("etat"),
+          "visite envoyée sans activité, provisions, reine ni état inventés (%s)" % {k: p.get(k) for k in ("activite", "provisions", "reine", "etat")})
+
+    # Registre : statut des produits, fin jamais antérieure à la pose.
+    page.evaluate("ACT.go('registre')"); page.wait_for_selector("h1 >> text=Registre")
+    candy = page.locator(".card.tbl tr", has_text="Candy").inner_text()
+    apivar = page.locator(".card.tbl tr", has_text="Apivar").inner_text()
+    verif("produit à préciser" in candy and "à corriger" in candy, "ancienne saisie « Candy » : produit à préciser, fin à corriger")
+    verif("préciser" not in apivar and "hors catalogue" not in apivar and J(70)[8:10] + "/" + J(70)[5:7] in apivar, "Apivar : produit du catalogue, fin affichée")
+    verif("Liste" not in candy, "registre lisible")
+    if cap: page.screenshot(path=cap + "/bq-registre-390.png")
+
+    # n° 37 : la tâche échue le dit en toutes lettres.
+    page.evaluate("ACT.go('agenda')"); page.wait_for_timeout(400)
+    verif(page.locator(".task >> text=/En retard depuis le/").count() >= 1, "agenda : « En retard depuis le … »")
+    page.evaluate(f"S.ruche = '{R1}'; go('ruche')"); page.wait_for_timeout(400)
+    verif(not erreurs, "aucune erreur JavaScript" + ("" if not erreurs else " : " + " | ".join(erreurs)))

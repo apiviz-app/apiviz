@@ -39,18 +39,20 @@ export function completerLignee() {
 
 // ---------- En-tête (AP-US-039, AP-TECH-120) ----------
 // Statut, reine (âge, couleur), force et date de la dernière visite ; le varroa de la dernière observation est dans
-// les chiffres juste dessous (ux.js). La force n'est pas encore saisie dans les visites (IT-08) : rien n'est déduit.
+// les chiffres juste dessous (ux.js). Force : celle de la dernière visite qui l'a notée (v5.94), sinon « – ».
 function enTete(r, wrap) {
   const tete = wrap.querySelector(".u-ruche-tete");
   if (!tete || tete.querySelector(".rn-entete")) return;
   const st = C.statut(r), q = R.reineEnPlace(S.d, r);
   const der = (S.d.visites || []).find((v) => v.ruche_id === r.id);
+  // v5.94 (test du 5 déc. 2026, n° 12) : force de la dernière visite qui l'a notée.
+  const force = (S.d.visites || []).find((v) => v.ruche_id === r.id && v.force != null && v.force !== "");
   const reine = q
     ? `<button type="button" class="u-chip rn-chip" data-act="uronglet" data-v="reine">${pastille(q.marquage)}Reine ${e(q.annee_naissance)} · ${e(R.age(q.annee_naissance, an()))}</button>`
     : `<button type="button" class="u-chip rn-chip${st === "orpheline" ? " crit" : ""}" data-act="uronglet" data-v="reine">${st === "orpheline" ? "Sans reine" : "Reine non renseignée"}</button>`;
   tete.insertAdjacentHTML("beforeend", `<div class="rn-entete" aria-label="État de la colonie">
     <span class="u-chip ${st === "orpheline" ? "crit" : C.estActive(r) ? "good" : ""}">${e(C.STATUTS[st])}</span>${reine}
-    <span class="u-chip" title="La force se notera pendant la visite">Force –</span>
+    ${force ? `<span class="u-chip ${force.force >= 4 ? "good" : force.force <= 2 ? "watch" : ""}" title="Notée le ${e(R.jourMois(force.date_visite, an()))}">Force ${e(force.force)}/5</span>` : '<span class="u-chip" title="La force se note pendant la visite">Force –</span>'}
     <span class="u-chip">${der ? "Visitée le " + e(R.jourMois(der.date_visite, an())) : "Jamais visitée"}</span></div>`);
 }
 
