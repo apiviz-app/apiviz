@@ -94,7 +94,7 @@
 
     # Mode manuel et formulaire complet
     page.evaluate("ACT.tnmode('manuel')"); page.wait_for_selector(".tn-e-manuel")
-    verif(page.locator("[data-k=reine].on").inner_text() == "Non cherchée", "la reine n'est jamais présumée")
+    verif(page.locator("[data-k=reine].on").count() == 0, "la reine n'est jamais présumée (v5.94 : aucun choix au départ)")
     verif(page.locator("[data-k=provisions].on").inner_text() == "Moyennes", "le reste reprend la dernière visite")
     shot("tn-manuel")
     verif(page.evaluate(plein)["vide"] <= 16 and page.evaluate("document.documentElement.scrollHeight") <= 860, "le manuel tient sur l'écran : %s" % page.evaluate("document.documentElement.scrollHeight"))

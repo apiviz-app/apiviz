@@ -318,7 +318,7 @@ const TN = (() => {
         if (f.etat !== "notee") continue;
         // Modèle Hiver (v5.49) : ce qui n'est pas demandé est repris de la dernière visite et marqué non observé
         // (observes) ; reine « non cherchée ». Standard : visite complète, comme avant (observes vide).
-        const d = lastVisit(id), pris = (k) => (hiver && !dans(k) ? "" : val(f, k));
+        const d = lastVisit(id), pris = (k) => (hiver && !dans(k) ? (k === "reine" ? "" : d?.[k] || DEFAUT[k] || "") : val(f, k));
         const couvain = pris("couvain");
         const observes = hiver ? [...modele().champs.filter((k) => f.touche?.[k]), ...(String(f.note || "").trim() ? ["note"] : [])] : undefined;
         const duree = f.duree_ms > 0 ? Math.max(1, Math.round(f.duree_ms / 1000)) : 0; // libre : inconnue

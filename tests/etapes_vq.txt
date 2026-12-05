@@ -120,7 +120,7 @@
     bois = {r["id"]: r for r in DATA["ruches"] if r["rucher"] == "Bois"}
     derniere = lambda rid: sorted([v for v in DATA["visites"] if v["ruche_id"] == rid and v["date_visite"] != datetime.date.today().isoformat()], key=lambda v: v["date_visite"])[-1]
     verif(len(tn) == 3 and all(x.get("observes") == ["poids_kg"] for x in tn), "trois visites, seul le poids observé (%s)" % [x.get("observes") for x in tn])
-    verif(all(x.get("reine") == "Non cherchée" and x.get("provisions") == derniere(x["ruche_id"])["provisions"] for x in tn), "reine non cherchée, provisions reprises de la dernière visite")
+    verif(all(not x.get("reine") and x.get("provisions") == derniere(x["ruche_id"])["provisions"] for x in tn), "reine non renseignée (v5.94), provisions reprises de la dernière visite")
     verif(all(isinstance(x.get("duree_s"), int) for x in tn), "durée mesurée sur chaque ruche : %s" % [x.get("duree_s") for x in tn])
 
     # 6. Durée : médiane des visites du scénario sous deux minutes (critère d'IT-08, mesuré sur la base simulée).
